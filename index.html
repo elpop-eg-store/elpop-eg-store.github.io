@@ -202,6 +202,7 @@ react-dom/cjs/react-dom-client.production.js:
 .elpop-modal .obj .ly.sq{transform:none}
 .elpop-modal .imgp.seq .shn{display:none}.elpop-modal .obj .ly.sq{transition:none;will-change:opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:50% 50%}
 .elpop-rail{touch-action:pan-y}.elpop-rail.dragging,.elpop-rail.dragging .slot{cursor:grabbing}
+.elpop-rail .fig img{mix-blend-mode:normal!important;filter:none!important;-webkit-mask-image:none!important;mask-image:none!important}.elpop-rail.has-active .slot.ld:not(.active){filter:none!important;opacity:.45}.elpop-rail .slot{transition:opacity .3s!important}
 </style>
 <script>
 /* GENERATED STAND-INS: AI-generated side/back views from the product photo. Replace with real photos when available. */
@@ -215,12 +216,12 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
   function money(n){try{return Number(n).toLocaleString('en-US')+' \u062C.\u0645'}catch(e){return n}}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
   var cutCache={};
-  function cutout(src,cb){
-    if(cutCache[src]){cb(cutCache[src]);return}
+  function cutout(src,cb,md){var ck=src+'|'+(md||520);
+    if(cutCache[ck]){cb(cutCache[ck]);return}
     var im=new Image();
     im.onload=function(){
       try{
-        var sc=Math.min(1,520/Math.max(im.naturalWidth,im.naturalHeight));
+        var sc=Math.min(1,(md||520)/Math.max(im.naturalWidth,im.naturalHeight));
         var w=Math.max(8,Math.round(im.naturalWidth*sc)),h=Math.max(8,Math.round(im.naturalHeight*sc));
         var c=document.createElement('canvas');c.width=w;c.height=h;
         var x=c.getContext('2d');x.drawImage(im,0,0,w,h);
@@ -243,7 +244,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
           tryPush(cx+1,cy,p);tryPush(cx-1,cy,p);tryPush(cx,cy+1,p);tryPush(cx,cy-1,p);
         }
         var fr=removed/(w*h);
-        if(fr<0.1||fr>0.9){cutCache[src]=src;cb(src);return}
+        if(fr<0.1||fr>0.9){cutCache[ck]=src;cb(src);return}
         for(var q=0;q<w*h;q++){
           if(seen[q]){a[q*4+3]=0}
         }
@@ -263,8 +264,8 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
           var k4=id4*4;out[k4]=Math.min(255,out[k4]*fc);out[k4+1]=Math.min(255,out[k4+1]*fc);out[k4+2]=Math.min(255,out[k4+2]*fc);
         }
         d.data.set(out);x.putImageData(d,0,0);
-        var url=c.toDataURL('image/png');cutCache[src]=url;cb(url);
-      }catch(e){cutCache[src]=src;cb(src)}
+        var url=c.toDataURL('image/png');cutCache[ck]=url;cb(url);
+      }catch(e){cutCache[ck]=src;cb(src)}
     };
     im.onerror=function(){cb(src)};
     im.src=src;
@@ -385,7 +386,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
       s.innerHTML='<div class="lag"><div class="pos"><div class="sway"><div class="fig"><img alt="ELPOP" draggable="false"><div class="sh"></div></div></div></div></div>';
       var it=list[i%list.length];
       var img=s.querySelector('img');img.src=it.images[0];s.setAttribute('title',it.nameAr||'');
-      (function(img,src,dl){setTimeout(function(){if(!alive)return;cutout(src,function(u){if(alive)img.src=u})},dl)})(img,it.images[0],60+i*45);
+      (function(img,src,dl){setTimeout(function(){if(!alive)return;cutout(src,function(u){if(alive)img.src=u},340)},dl)})(img,it.images[0],60+i*45);
       row.appendChild(s);slots.push({el:s,lag:s.querySelector('.lag'),it:it,x:0,th:0,w:0,k:0.7+Math.random()*0.6,pt:9});
     }
     setTimeout(function(){slots.forEach(function(o){o.el.classList.add('ld')})},30);
@@ -498,17 +499,6 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
     fetch(SB+'/rest/v1/products?select=id,data',{headers:{apikey:K}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(got).catch(function(){if(t>0)setTimeout(function(){load(t-1)},2500)});
   }
   load(3);
-  document.addEventListener('click',function(e){
-    var t=e.target;if(!t||!t.closest||t.closest('#elpop-rail,#elpop-modal'))return;
-    var card=t.closest('.group');if(!card||card.closest('header,nav'))return;
-    if(t.closest('button,a,input,select,textarea'))return;
-    var im=card.querySelector('img[alt]');if(!im)return;
-    var nm=(im.getAttribute('alt')||'').trim(),p=null;
-    for(var i=0;i<items.length;i++){if(items[i].nameAr===nm){p=items[i];break}}
-    if(!p||!real)return;
-    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    openCard(p);
-  },true);
   mount();
   var mo=new MutationObserver(function(){mount()});
   mo.observe(document.body,{childList:true,subtree:true});
