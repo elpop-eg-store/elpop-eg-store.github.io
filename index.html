@@ -152,13 +152,16 @@ react-dom/cjs/react-dom-client.production.js:
 @keyframes elpop-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
 @media (max-width:640px){.elpop-rail .meta b,.elpop-rail .meta span{font-size:9px}.elpop-rail .meta{padding:22px 6px 6px}.elpop-rail .rail-hint{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.elpop-rail .rail-hint{animation:none}}
+@media (max-width:1023px){.elpop-col{order:-1;min-height:330px!important}}
 </style>
 <script>
 (function(){
   var K='sb_publishable_qMf-TT-B75obh-CsoBnsGA_iwKkGA9U';
   var SB='https://levsecagiagpkwwctjcy.supabase.co';
   var HOOK='<svg class="hook" viewBox="0 0 160 76" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="elpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e6e6"/><stop offset="1" stop-color="#6a6a6a"/></linearGradient></defs><path d="M80 34V26c0-3 3-5 5-5 7 0 10-4 10-8 0-6-6-10-14-10S68 8 68 14" stroke="url(#elpg)" stroke-width="3.6" stroke-linecap="round"/><path d="M80 34 12 64c-5 2-4 8 2 8h132c6 0 7-6 2-8L80 34Z" stroke="url(#elpg)" stroke-width="3.6" stroke-linejoin="round"/></svg>';
-  var items=[],S=null;
+  var PH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><text x="200" y="255" fill="#fff" font-family="Arial Black,Arial" font-weight="900" font-size="82" text-anchor="middle">ELPOP</text><rect x="90" y="285" width="220" height="8" fill="#FF2E00"/><text x="200" y="335" fill="#bbb" font-family="Arial" font-weight="700" font-size="22" text-anchor="middle" letter-spacing="3">NO RULES. JUST STYLE.</text></svg>');
+  var FB=[{nameAr:'ELPOP MOHAMED SAAD',images:[PH]}];
+  var items=FB,real=false,S=null;
   function money(n){try{return Number(n).toLocaleString('en-US')+' \u062C.\u0645'}catch(e){return n}}
   function rnd(a,b){return a+Math.random()*(b-a)}
   function pick(shown){
@@ -169,6 +172,7 @@ react-dom/cjs/react-dom-client.production.js:
   }
   function build(host){
     host.setAttribute('data-ready','1');
+    if(host.parentElement) host.parentElement.classList.add('elpop-col');
     host.innerHTML='<div class="rail-bar"></div><div class="hangers"></div><div class="rail-hint">\u2190 \u0627\u0633\u062D\u0628 \u0627\u0644\u0634\u0645\u0627\u0639\u0627\u062A \u0628\u0625\u064A\u062F\u0643 \u2192</div>';
     var wrap=host.querySelector('.hangers'),hint=host.querySelector('.rail-hint');
     var W=0,H=0,hw=0,gap=0,minX=0,maxX=0,n=3;
@@ -206,9 +210,10 @@ react-dom/cjs/react-dom-client.production.js:
       if(anim){o.card.classList.add('swap');setTimeout(apply,260);}else apply();
     }
     S.paintAll=function(){hs.forEach(function(o,i){if(!o.it){var it=pick(shownList());paint(o,it,false);}});};
+    S.repaint=function(){hs.forEach(function(o,i){setTimeout(function(){paint(o,pick(shownList()),true)},i*220)})};
     S.swapOne=function(){
       var c=hs.filter(function(o){return !o.drag&&o.it});
-      if(!c.length||!items.length) return;
+      if(!c.length||!real) return;
       var o=c[Math.floor(Math.random()*c.length)];
       paint(o,pick(shownList()),true);
       o.w+=(Math.random()<.5?-1:1)*rnd(1.2,2.4);
@@ -336,10 +341,14 @@ react-dom/cjs/react-dom-client.production.js:
     S={};
     build(host);
   }
-  fetch(SB+'/rest/v1/products?select=id,data',{headers:{apikey:K}}).then(function(r){return r.json()}).then(function(rows){
-    items=(rows||[]).map(function(r){return r.data||{}}).filter(function(p){return p&&!p._deleted&&p.active!==false&&p.images&&p.images.length&&p.nameAr});
-    if(S&&S.paintAll) S.paintAll();
-  }).catch(function(){});
+  function got(rows){
+    var list=(rows||[]).map(function(r){return r.data||{}}).filter(function(p){return p&&!p._deleted&&p.active!==false&&p.images&&p.images.length&&p.nameAr});
+    if(list.length){items=list;real=true;if(S&&S.repaint) S.repaint();}
+  }
+  function load(tries){
+    fetch(SB+'/rest/v1/products?select=id,data',{headers:{apikey:K}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(got).catch(function(){if(tries>0)setTimeout(function(){load(tries-1)},2500)});
+  }
+  load(3);
   mount();
   var mo=new MutationObserver(function(){mount()});
   mo.observe(document.body,{childList:true,subtree:true});
