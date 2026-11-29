@@ -200,6 +200,7 @@ react-dom/cjs/react-dom-client.production.js:
 @keyframes elpshim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 #elpop-rail .slot img{min-height:120px;background:linear-gradient(90deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.12) 50%,rgba(0,0,0,.05) 75%);background-size:200% 100%;animation:elpshim 1.4s linear infinite;border-radius:10px}
 .elpop-modal .obj .ly.sq{transform:none}
+.elpop-modal .imgp.seq .shn{display:none}.elpop-modal .obj .ly.sq{transition:none;will-change:opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:50% 50%}
 </style>
 <script>
 /* GENERATED STAND-INS: AI-generated side/back views from the product photo. Replace with real photos when available. */
@@ -275,9 +276,9 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
       e.style.transform='translateZ('+z+'px) '+(extra||'');return e;
     }
     var built=false,seq=[],POSE=[0,1,2,3,4,3,2,1],MIR=[0,0,0,0,0,1,1,1],SA=null,SB=null,lastI=-1,lastJ=-1;
-    function initSeq(){SA=document.createElement('img');SB=document.createElement('img');[SA,SB].forEach(function(e){e.className='ly sq';e.draggable=false;obj.appendChild(e)});built=true;panel.classList.add('rdy')}
-    function setPose(el,pi){el.src=seq[POSE[pi]];el.style.transform=MIR[pi]?'scaleX(-1)':''}
-    function setSeq(a){if(!SA)return;var p=a/45,fl=Math.floor(p),i=fl%8,f=p-fl;f=Math.max(0,Math.min(1,(f-0.3)/0.4));f=f*f*(3-2*f);var j=(i+1)%8;if(i!==lastI){setPose(SA,i);lastI=i}if(j!==lastJ){setPose(SB,j);lastJ=j}SA.style.opacity=1;SB.style.opacity=f.toFixed(2)}
+    var SQ=[],da=0;function initSeq(){for(var k=0;k<8;k++){var e=document.createElement('img');e.className='ly sq';e.draggable=false;e.decoding='sync';e.src=seq[POSE[k]];e.style.opacity=0;e._o=0;if(MIR[k])e.style.transform='scaleX(-1)';obj.appendChild(e);SQ.push(e);if(e.decode)e.decode().catch(function(){})}SA=SQ[0];built=true;panel.classList.add('rdy','seq')}
+    function setO(k,v){var e=SQ[k];if(e._o!==v){e._o=v;e.style.opacity=v}}
+    function setSeq(a){if(!SA)return;var p=a/45,fl=Math.floor(p),i=fl%8,f=p-fl;f=Math.max(0,Math.min(1,(f-0.15)/0.7));f=f*f*(3-2*f);var j=(i+1)%8;for(var k=0;k<8;k++){if(k===i)setO(k,1);else if(k===j)setO(k,Math.round(f*100)/100);else setO(k,0)}}
     if(views){var all=[imgs[0]].concat(views),cnt=0;all.forEach(function(u,i){cutout(u,function(c){seq[i]=c;if(++cnt===all.length)initSeq()})})}
     if(!views)cutout(imgs[0],function(front){
       cutout(imgs[1]||imgs[0],function(back){
@@ -312,12 +313,12 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
       lgv+=(Math.max(-9,Math.min(9,-dA*1.6))-lgv)*0.18;
       skv+=(Math.max(-4,Math.min(4,dA*0.7))-skv)*0.15;
       obj.style.setProperty('--lg',lgv.toFixed(2));obj.style.setProperty('--sk',skv.toFixed(2));
-      var ar=a*Math.PI/180,sn=Math.sin(ar),eff=(Math.cos(ar)>=0?0:180)+34*sn;if(views)setSeq(a);else obj.style.transform='rotateX('+tilt.toFixed(1)+'deg) rotateY('+eff.toFixed(1)+'deg)';
+      var ar=a*Math.PI/180,sn=Math.sin(ar),eff=(Math.cos(ar)>=0?0:180)+34*sn;if(views){da+=(ang-da)*0.28;if(Math.abs(ang-da)<0.05)da=ang;setSeq(((da%360)+360)%360)}else obj.style.transform='rotateX('+tilt.toFixed(1)+'deg) rotateY('+eff.toFixed(1)+'deg)';
       var br=0.8+0.2*Math.cos(a*Math.PI/180);
-      st.style.filter='brightness('+br.toFixed(2)+') drop-shadow(0 16px 14px rgba(0,0,0,.28))';
+      if(!views)st.style.filter='brightness('+br.toFixed(2)+') drop-shadow(0 16px 14px rgba(0,0,0,.28))';
       rng.value=a;
       chip.textContent=(a<35||a>325)?'FRONT':(a>145&&a<215)?'BACK':'SIDE';
-      panel.style.setProperty('--gl',(50+Math.sin(a*Math.PI/180)*45)+'%');
+      if(!views)panel.style.setProperty('--gl',(50+Math.sin(a*Math.PI/180)*45)+'%');
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
