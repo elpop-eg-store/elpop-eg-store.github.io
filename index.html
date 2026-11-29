@@ -201,6 +201,7 @@ react-dom/cjs/react-dom-client.production.js:
 #elpop-rail .slot img{min-height:120px;background:linear-gradient(90deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.12) 50%,rgba(0,0,0,.05) 75%);background-size:200% 100%;animation:elpshim 1.4s linear infinite;border-radius:10px}
 .elpop-modal .obj .ly.sq{transform:none}
 .elpop-modal .imgp.seq .shn{display:none}.elpop-modal .obj .ly.sq{transition:none;will-change:opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:50% 50%}
+.elpop-rail{touch-action:pan-y}.elpop-rail.dragging,.elpop-rail.dragging .slot{cursor:grabbing}
 </style>
 <script>
 /* GENERATED STAND-INS: AI-generated side/back views from the product photo. Replace with real photos when available. */
@@ -278,7 +279,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
     var built=false,seq=[],POSE=[0,1,2,3,4,3,2,1],MIR=[0,0,0,0,0,1,1,1],SA=null,SB=null,lastI=-1,lastJ=-1;
     var SQ=[],da=0;function initSeq(){for(var k=0;k<8;k++){var e=document.createElement('img');e.className='ly sq';e.draggable=false;e.decoding='sync';e.src=seq[POSE[k]];e.style.opacity=0;e._o=0;if(MIR[k])e.style.transform='scaleX(-1)';obj.appendChild(e);SQ.push(e);if(e.decode)e.decode().catch(function(){})}SA=SQ[0];built=true;panel.classList.add('rdy','seq')}
     function setO(k,v){var e=SQ[k];if(e._o!==v){e._o=v;e.style.opacity=v}}
-    function setSeq(a){if(!SA)return;var p=a/45,fl=Math.floor(p),i=fl%8,f=p-fl;f=Math.max(0,Math.min(1,(f-0.15)/0.7));f=f*f*(3-2*f);var j=(i+1)%8;for(var k=0;k<8;k++){if(k===i)setO(k,1);else if(k===j)setO(k,Math.round(f*100)/100);else setO(k,0)}}
+    function setSeq(a){if(!SA)return;var p=a/45,fl=Math.floor(p),i=fl%8,f=p-fl;f=Math.max(0,Math.min(1,(f-0.3)/0.4));f=f*f*(3-2*f);var j=(i+1)%8;for(var k=0;k<8;k++){if(k===i)setO(k,1);else if(k===j)setO(k,Math.round(f*100)/100);else setO(k,0)}}
     if(views){var all=[imgs[0]].concat(views),cnt=0;all.forEach(function(u,i){cutout(u,function(c){seq[i]=c;if(++cnt===all.length)initSeq()})})}
     if(!views)cutout(imgs[0],function(front){
       cutout(imgs[1]||imgs[0],function(back){
@@ -426,13 +427,25 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
       wake();
     }
     function slotOf(t){var e=t.closest&&t.closest('.slot');if(!e)return -1;for(var i=0;i<slots.length;i++)if(slots[i].el===e)return i;return -1}
-    host.addEventListener('pointerdown',function(e){ptype=e.pointerType||'mouse'});
+    var dg=null,dragOn=false,noClick=false;
+    host.addEventListener('pointerdown',function(e){ptype=e.pointerType||'mouse';if(e.button>0)return;dg={id:e.pointerId,sx:e.clientX,lx:e.clientX,lt:performance.now(),moved:false}});
+    host.addEventListener('pointermove',function(e){
+      if(!dg||e.pointerId!==dg.id)return;
+      if(!dg.moved){if(Math.abs(e.clientX-dg.sx)<7)return;dg.moved=true;dragOn=true;setActive(-1);try{host.setPointerCapture(e.pointerId)}catch(_){};host.classList.add('dragging')}
+      var now=performance.now(),dx=e.clientX-dg.lx,dt=Math.max(.008,(now-dg.lt)/1000);dg.lx=e.clientX;dg.lt=now;
+      off-=dx;layout();
+      var inst=-dx/dt;speed=speed*0.55+inst*0.45;speed=Math.max(-2600,Math.min(2600,speed));
+      wake();
+    });
+    function endDrag(e){if(!dg||(e&&e.pointerId!==dg.id))return;if(dg.moved){noClick=true;setTimeout(function(){noClick=false},60)}dg=null;dragOn=false;host.classList.remove('dragging')}
+    host.addEventListener('pointerup',endDrag);host.addEventListener('pointercancel',endDrag);
     host.addEventListener('pointerover',function(e){
-      if((e.pointerType||'mouse')!=='mouse')return;
+      if((e.pointerType||'mouse')!=='mouse'||dragOn)return;
       var i=slotOf(e.target);if(i>=0)setActive(i);
     });
     host.addEventListener('pointerleave',function(e){if((e.pointerType||'mouse')==='mouse')setActive(-1)});
     host.addEventListener('click',function(e){
+      if(noClick){return}
       if(e.target===pill||(pill.contains&&pill.contains(e.target))){if(active>=0)openCard(slots[active].it);return}
       var i=slotOf(e.target);
       if(i<0){setActive(-1);return}
@@ -445,12 +458,12 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
       if(!vis||document.hidden){running=false;return}
       var dt=Math.min(.05,Math.max(.004,(now-last)/1000));last=now;
       var tgt=(active>=0||document.getElementById('elpop-modal'))?0:TARGET;
-      if(tgt===0)speed=0;else speed+=(tgt-speed)*Math.min(1,dt*1.6);
-      if(speed>0.05){off+=speed*dt;layout()}
+      if(dragOn){speed*=Math.pow(0.02,dt)}else if(tgt===0)speed=0;else speed+=(tgt-speed)*Math.min(1,dt*(Math.abs(speed)>200?1.1:1.6));
+      if(!dragOn&&Math.abs(speed)>0.05){off+=speed*dt;layout()}
       var moving=false;
       for(var q=0;q<slots.length;q++){
         var o=slots[q];
-        var tt=-speed*0.0021*o.k;
+        var tt=-Math.max(-300,Math.min(300,speed))*0.0021*o.k;
         var ks=11+o.k*7,cd=2.1+o.k*0.5;
         o.w+=(-ks*(o.th-tt)-cd*o.w)*dt;
         o.th+=o.w*dt;
@@ -460,7 +473,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
           o.pt=o.th;
         }
       }
-      if(tgt===0&&speed<=0.05&&!moving){running=false;return}
+      if(!dragOn&&tgt===0&&Math.abs(speed)<=0.05&&!moving){running=false;return}
       requestAnimationFrame(step);
     }
     function wake(){if(!running&&alive&&vis){running=true;last=performance.now();requestAnimationFrame(step)}}
