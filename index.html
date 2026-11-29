@@ -202,6 +202,7 @@ react-dom/cjs/react-dom-client.production.js:
 .elpop-rail{touch-action:pan-y}.elpop-rail.dragging,.elpop-rail.dragging .slot{cursor:grabbing}
 .elpop-rail .fig img{mix-blend-mode:normal!important;filter:none!important;-webkit-mask-image:none!important;mask-image:none!important}.elpop-rail.has-active .slot.ld:not(.active){filter:none!important;opacity:.45}.elpop-rail .slot{transition:opacity .3s!important}
 .elp3d-btn{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:8px;background:#0b0b0c;color:#fff;border:0;border-radius:99px;padding:10px 16px;font:800 13px/1 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3)}.elp3d-btn span{background:#FF2E00;border-radius:99px;padding:3px 7px;font:800 10px/1 ui-monospace,monospace}
+.elpop-rail .fig img.raw{mix-blend-mode:multiply!important;filter:brightness(1.1) contrast(1.06)!important}
 </style>
 <script>
 /* GENERATED STAND-INS: AI-generated side/back views from the product photo. Replace with real photos when available. */
@@ -409,7 +410,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
       s.innerHTML='<div class="lag"><div class="pos"><div class="sway"><div class="fig"><img alt="ELPOP" draggable="false"><div class="sh"></div></div></div></div></div>';
       var it=list[i%list.length];
       var img=s.querySelector('img');img.src=it.images[0];s.setAttribute('title',it.nameAr||'');
-      (function(img,src,dl){setTimeout(function(){if(!alive)return;cutout(src,function(u){if(alive)img.src=u},340)},dl)})(img,it.images[0],60+i*45);
+      (function(img,src,dl){setTimeout(function(){if(!alive)return;cutout(src,function(u){if(alive){img.src=u;if(u===src)img.classList.add('raw')}},340)},dl)})(img,it.images[0],60+i*45);
       row.appendChild(s);slots.push({el:s,lag:s.querySelector('.lag'),it:it,x:0,th:0,w:0,k:0.7+Math.random()*0.6,pt:9});
     }
     setTimeout(function(){slots.forEach(function(o){o.el.classList.add('ld')})},30);
