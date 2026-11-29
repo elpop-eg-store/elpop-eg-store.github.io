@@ -182,7 +182,7 @@ react-dom/cjs/react-dom-client.production.js:
 .elpop-modal .obj{position:relative;width:62%;height:84%;transform-style:preserve-3d;opacity:0;transition:opacity .5s}
 .elpop-modal .imgp.rdy .obj{opacity:1}
 .elpop-modal .obj .ly{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
-.elpop-modal .obj .ly.mid{filter:brightness(.42)}
+.elpop-modal .obj .ly.mid{transform:translateZ(var(--z,0px)) scale(var(--sx,1),var(--sy,1)) rotateY(calc(var(--lg,0)*var(--f,0)*1deg)) skewX(calc(var(--sk,0)*var(--f,0)*1deg))}
 .elpop-modal .obj .ly.fr,.elpop-modal .obj .ly.bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .elpop-modal .obj .ly.bk{filter:brightness(.92)}
 .elpop-modal .ground{position:absolute;left:22%;right:22%;bottom:11%;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.32),transparent)}
@@ -195,6 +195,8 @@ react-dom/cjs/react-dom-client.production.js:
 .elpop-modal .hn{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 11px/1 system-ui,sans-serif;color:#6c6c72;letter-spacing:.04em}
 .elpop-modal .imgp{transform:scale(.7)}
 .elpop-modal .imgp .obj .ly{mix-blend-mode:normal;transition:none}
+.elpop-rail .lag{position:absolute;inset:0;transform-origin:50% 0}
+.elpop-col>.absolute{display:none!important}
 </style>
 <script>
 (function(){
@@ -243,6 +245,16 @@ react-dom/cjs/react-dom-client.production.js:
           var id2=yy2*w+xx2;
           if(!seen[id2]&&(seen[id2-1]||seen[id2+1]||seen[id2-w]||seen[id2+w]))out[id2*4+3]=110;
         }
+        var mnx=w,mxx=0,mny=h,mxy=0;
+        for(var y3=0;y3<h;y3++)for(var x3=0;x3<w;x3++){if(!seen[y3*w+x3]){if(x3<mnx)mnx=x3;if(x3>mxx)mxx=x3;if(y3<mny)mny=y3;if(y3>mxy)mxy=y3}}
+        var ccx=(mnx+mxx)/2,bw=Math.max(8,(mxx-mnx)/2),bh=Math.max(8,mxy-mny);
+        for(var y4=mny;y4<=mxy;y4++)for(var x4=mnx;x4<=mxx;x4++){
+          var id4=y4*w+x4;if(seen[id4])continue;
+          var u=Math.abs((x4-ccx)/bw),v=(y4-mny)/bh;
+          var fc=1-0.36*Math.pow(u,2.3)-0.16*v*v+0.07*(1-u)*(1-v);
+          fc=Math.max(0.45,Math.min(1.08,fc));
+          var k4=id4*4;out[k4]=Math.min(255,out[k4]*fc);out[k4+1]=Math.min(255,out[k4+1]*fc);out[k4+2]=Math.min(255,out[k4+2]*fc);
+        }
         d.data.set(out);x.putImageData(d,0,0);
         var url=c.toDataURL('image/png');cutCache[src]=url;cb(url);
       }catch(e){cutCache[src]=src;cb(src)}
@@ -252,7 +264,7 @@ react-dom/cjs/react-dom-client.production.js:
   }
   function build3d(panel,imgs){
     var st=panel.querySelector('.st3'),obj=panel.querySelector('.obj'),rng=panel.querySelector('input'),chip=panel.querySelector('.chip');
-    var ang=0,tilt=-4,vel=0,tgt=null,dragging=false,lx=0,ly=0,auto=true,alive=true,N=21,STEP=2.3;
+    var pang=0,lgv=0,skv=0,ang=0,tilt=-4,vel=0,tgt=null,dragging=false,lx=0,ly=0,auto=true,alive=true,N=25,STEP=2.7;
     function layer(url,z,cls,extra){
       var e=document.createElement('img');e.src=url;e.draggable=false;e.className='ly '+(cls||'');
       e.style.transform='translateZ('+z+'px) '+(extra||'');return e;
@@ -263,10 +275,17 @@ react-dom/cjs/react-dom-client.production.js:
         if(built)return;built=true;
         var half=(N-1)/2*STEP;
         for(var k=0;k<N;k++){
-          var z=-half+k*STEP,rz=Math.abs(z)/half,sc=(1-0.07*rz*rz).toFixed(3);
+          var z=-half+k*STEP,rz=Math.abs(z)/half,sc=(1-0.12*rz*rz).toFixed(3),sy=(1-0.05*rz*rz).toFixed(3);
+          var f=(z/half).toFixed(3);
           if(k===0)obj.appendChild(layer(back,z,'bk',(imgs[1]?'':'scaleX(-1) ')+'rotateY(180deg)'));
           else if(k===N-1)obj.appendChild(layer(front,z,'fr',''));
-          else obj.appendChild(layer(front,z,'mid','scale('+sc+')'));
+          else{
+            var e=layer(front,z,'mid','');
+            e.style.transform='';
+            e.style.setProperty('--z',z+'px');e.style.setProperty('--sx',sc);e.style.setProperty('--sy',sy);e.style.setProperty('--f',f);
+            e.style.filter='brightness('+(0.4+0.4*(1-rz*rz)).toFixed(2)+')';
+            obj.appendChild(e);
+          }
         }
         panel.classList.add('rdy');
       });
@@ -280,9 +299,13 @@ react-dom/cjs/react-dom-client.production.js:
         tilt+=((-4)-tilt)*0.06;
       }
       var a=((ang%360)+360)%360;
+      var dA=ang-pang;pang=ang;
+      lgv+=(Math.max(-9,Math.min(9,-dA*1.6))-lgv)*0.18;
+      skv+=(Math.max(-4,Math.min(4,dA*0.7))-skv)*0.15;
+      obj.style.setProperty('--lg',lgv.toFixed(2));obj.style.setProperty('--sk',skv.toFixed(2));
       obj.style.transform='rotateX('+tilt.toFixed(1)+'deg) rotateY('+ang.toFixed(1)+'deg)';
-      var br=0.78+0.22*Math.cos(a*Math.PI/180);
-      obj.style.filter='brightness('+br.toFixed(2)+')';
+      var br=0.8+0.2*Math.cos(a*Math.PI/180);
+      st.style.filter='brightness('+br.toFixed(2)+') drop-shadow(0 16px 14px rgba(0,0,0,.28))';
       rng.value=a;
       chip.textContent=(a<35||a>325)?'FRONT':(a>145&&a<215)?'BACK':'SIDE';
       panel.style.setProperty('--gl',(50+Math.sin(a*Math.PI/180)*45)+'%');
@@ -348,10 +371,11 @@ react-dom/cjs/react-dom-client.production.js:
     for(var i=0;i<M;i++){
       var s=document.createElement('div');s.className='slot';
       s.style.setProperty('--d',(-Math.random()*4).toFixed(2)+'s');
-      s.innerHTML='<div class="pos"><div class="sway"><div class="fig"><img alt="ELPOP" draggable="false"><div class="sh"></div></div></div></div>';
+      s.innerHTML='<div class="lag"><div class="pos"><div class="sway"><div class="fig"><img alt="ELPOP" draggable="false"><div class="sh"></div></div></div></div></div>';
       var it=list[i%list.length];
       var img=s.querySelector('img');img.src=it.images[0];s.setAttribute('title',it.nameAr||'');
-      row.appendChild(s);slots.push({el:s,it:it,x:0});
+      (function(img,src,dl){setTimeout(function(){if(!alive)return;cutout(src,function(u){if(alive)img.src=u})},dl)})(img,it.images[0],60+i*45);
+      row.appendChild(s);slots.push({el:s,lag:s.querySelector('.lag'),it:it,x:0,th:0,w:0,k:0.7+Math.random()*0.6,pt:9});
     }
     setTimeout(function(){slots.forEach(function(o){o.el.classList.add('ld')})},30);
     function layout(){
@@ -411,9 +435,22 @@ react-dom/cjs/react-dom-client.production.js:
       if(!vis||document.hidden){running=false;return}
       var dt=Math.min(.05,Math.max(.004,(now-last)/1000));last=now;
       var tgt=(active>=0||document.getElementById('elpop-modal'))?0:TARGET;
-      if(tgt===0)speed=0;else speed+=(tgt-speed)*Math.min(1,dt*2.2);
+      if(tgt===0)speed=0;else speed+=(tgt-speed)*Math.min(1,dt*1.6);
       if(speed>0.05){off+=speed*dt;layout()}
-      else if(tgt===0){running=false;return}
+      var moving=false;
+      for(var q=0;q<slots.length;q++){
+        var o=slots[q];
+        var tt=-speed*0.0021*o.k;
+        var ks=11+o.k*7,cd=2.1+o.k*0.5;
+        o.w+=(-ks*(o.th-tt)-cd*o.w)*dt;
+        o.th+=o.w*dt;
+        if(Math.abs(o.w)>0.004||Math.abs(o.th-tt)>0.002)moving=true;
+        if(Math.abs(o.th-o.pt)>0.0004){
+          o.lag.style.transform='rotate('+o.th.toFixed(4)+'rad) skewX('+(-o.th*0.55).toFixed(4)+'rad)';
+          o.pt=o.th;
+        }
+      }
+      if(tgt===0&&speed<=0.05&&!moving){running=false;return}
       requestAnimationFrame(step);
     }
     function wake(){if(!running&&alive&&vis){running=true;last=performance.now();requestAnimationFrame(step)}}
