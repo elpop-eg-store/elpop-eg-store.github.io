@@ -605,4 +605,6 @@ new MutationObserver(function(){owner();home()}).observe(document.documentElemen
 
 
 </script>
+<script id="elp-hide-empty">(function(){function f(){try{document.querySelectorAll('section h2').forEach(function(h){if(/\u0627\u0644\u0623\u0643\u062b\u0631 \u0645\u0628\u064a\u0639/.test(h.textContent)){var s=h.closest('section');if(!s)return;var has=s.querySelector('img');var show=!!has;s.style.display=show?'':'none'}})}catch(e){}}
+new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});setInterval(f,1500);f()})();</script>
 </body></html>
