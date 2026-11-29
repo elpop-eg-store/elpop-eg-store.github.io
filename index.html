@@ -203,6 +203,7 @@ react-dom/cjs/react-dom-client.production.js:
 .elpop-modal .imgp.seq .shn{display:none}.elpop-modal .obj .ly.sq{transition:none;will-change:opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:50% 50%}
 .elpop-rail{touch-action:pan-y}.elpop-rail.dragging,.elpop-rail.dragging .slot{cursor:grabbing}
 .elpop-rail .fig img{mix-blend-mode:normal!important;filter:none!important;-webkit-mask-image:none!important;mask-image:none!important}.elpop-rail.has-active .slot.ld:not(.active){filter:none!important;opacity:.45}.elpop-rail .slot{transition:opacity .3s!important}
+.elp3d-btn{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:8px;background:#0b0b0c;color:#fff;border:0;border-radius:99px;padding:10px 16px;font:800 13px/1 inherit;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3)}.elp3d-btn span{background:#FF2E00;border-radius:99px;padding:3px 7px;font:800 10px/1 ui-monospace,monospace}
 </style>
 <script>
 /* GENERATED STAND-INS: AI-generated side/back views from the product photo. Replace with real photos when available. */
@@ -358,6 +359,30 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
     document.body.appendChild(m);
     requestAnimationFrame(function(){requestAnimationFrame(function(){m.classList.add('on')})});
   }
+  function findCard(nm){var cs=document.querySelectorAll('.grid .group');for(var i=0;i<cs.length;i++){var im=cs[i].querySelector('img[alt]');if(im&&(im.getAttribute('alt')||'').trim()===nm)return im}return null}
+  function realClick(el){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(t){el.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,view:window}))})}
+  function openOld(p){
+    var nm=p.nameAr,tries=0,navd=false;
+    function go(){
+      var im=findCard(nm);
+      if(im){im.scrollIntoView({block:'center'});realClick(im);setTimeout(function(){window.scrollTo(0,0)},120);return}
+      if(!navd){navd=true;var links=document.querySelectorAll('header a,header button,nav a,nav button,a,button');for(var i=0;i<links.length;i++){var tx=(links[i].textContent||'').trim();if(tx==='\u0627\u0644\u0645\u062A\u062C\u0631'){realClick(links[i]);break}}}
+      if(++tries>16){openCard(p);return}
+      setTimeout(go,250);
+    }
+    go();
+  }
+  function inject(){
+    var h=document.querySelector('h1');if(!h||!real)return;
+    var nm=(h.textContent||'').trim(),p=null;for(var i=0;i<items.length;i++){if(items[i].nameAr===nm){p=items[i];break}}
+    if(!p)return;
+    var z=[].slice.call(document.querySelectorAll('span,div,button')).filter(function(e){return e.children.length<3&&/\u0627\u0636\u063A\u0637 \u0644\u0644\u062A\u0643\u0628\u064A\u0631/.test(e.textContent||'')&&(e.textContent||'').length<30})[0];
+    if(!z)return;
+    var box=z.closest('.relative');if(!box||box.querySelector('.elp3d-btn'))return;
+    var b=document.createElement('button');b.type='button';b.className='elp3d-btn';b.innerHTML='<span>360\u00B0</span> \u0639\u0631\u0636 3D';
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();openCard(p)};
+    box.appendChild(b);
+  }
   function build(host){
     host.setAttribute('data-ready','1');
     var col=host.parentElement,grid=col&&col.parentElement;
@@ -447,11 +472,11 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
     host.addEventListener('pointerleave',function(e){if((e.pointerType||'mouse')==='mouse')setActive(-1)});
     host.addEventListener('click',function(e){
       if(noClick){return}
-      if(e.target===pill||(pill.contains&&pill.contains(e.target))){if(active>=0)openCard(slots[active].it);return}
+      if(e.target===pill||(pill.contains&&pill.contains(e.target))){if(active>=0)openOld(slots[active].it);return}
       var i=slotOf(e.target);
       if(i<0){setActive(-1);return}
       if(ptype!=='mouse'&&active!==i){setActive(i);return}
-      openCard(slots[i].it);
+      openOld(slots[i].it);
     });
     var TARGET=reduce?0:46;
     function step(now){
@@ -500,7 +525,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
   }
   load(3);
   mount();
-  var mo=new MutationObserver(function(){mount()});
+  var mo=new MutationObserver(function(){mount();inject()});
   mo.observe(document.body,{childList:true,subtree:true});
   setInterval(mount,1500);
 })();
