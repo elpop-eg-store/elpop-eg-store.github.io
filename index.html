@@ -498,6 +498,17 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
     fetch(SB+'/rest/v1/products?select=id,data',{headers:{apikey:K}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(got).catch(function(){if(t>0)setTimeout(function(){load(t-1)},2500)});
   }
   load(3);
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest||t.closest('#elpop-rail,#elpop-modal'))return;
+    var card=t.closest('.group');if(!card||card.closest('header,nav'))return;
+    if(t.closest('button,a,input,select,textarea'))return;
+    var im=card.querySelector('img[alt]');if(!im)return;
+    var nm=(im.getAttribute('alt')||'').trim(),p=null;
+    for(var i=0;i<items.length;i++){if(items[i].nameAr===nm){p=items[i];break}}
+    if(!p||!real)return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    openCard(p);
+  },true);
   mount();
   var mo=new MutationObserver(function(){mount()});
   mo.observe(document.body,{childList:true,subtree:true});
