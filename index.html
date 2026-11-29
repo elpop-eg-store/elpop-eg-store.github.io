@@ -1,5 +1,16 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script id="elp-early">(function(){var d=document.documentElement;d.classList.add('elp-wait');var SB='https://levsecagiagpkwwctjcy.supabase.co',K='sb_publishable_qMf-TT-B75obh-CsoBnsGA_iwKkGA9U',of=window.fetch,P=null,t0=Date.now();
-function start(){P=of.call(window,SB+'/rest/v1/products?select=*',{headers:{apikey:K}});P.then(function(r){if(!r.ok)P=null},function(){P=null})}
+var KEYS=['_deleted','sku','isNew','price','sizes','stock','active','colors','descAr','descEn','nameAr','nameEn','rating','category','fabricAr','fabricEn','isBestSeller','reviewsCount','originalPrice','outOfStockSizes','id'];
+function rest(q){return of.call(window,SB+'/rest/v1/products?'+q,{headers:{apikey:K}})}
+function start(){var sel='id,updated_at,'+KEYS.map(function(k){return 'k_'+k+':data->'+k}).join(',');
+var phP=new Promise(function(res){var s=document.createElement('script');s.src='/elp-ph.js?v=1';s.async=true;s.onload=s.onerror=function(){res()};document.head.appendChild(s)});
+P=Promise.all([rest('select='+sel),phP]).then(function(a){var r=a[0];if(!r.ok)throw 0;return r.json().then(function(rows){var PH=window.__ELPOP_PH||{},need=[],byId={};
+var out=rows.map(function(x){var d={};KEYS.forEach(function(k){var v=x['k_'+k];if(v!==null&&v!==undefined)d[k]=v});
+if(!d._deleted&&d.nameAr){if(PH[d.nameAr])d.images=[PH[d.nameAr]];else{need.push(x.id)}}
+var o={id:x.id,data:d,updated_at:x.updated_at};byId[x.id]=o;return o});
+function done(){return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
+if(!need.length)return done();
+return rest('select=id,i:data->images&id=in.('+need.map(function(i){return '"'+i+'"'}).join(',')+')').then(function(r2){if(!r2.ok)throw 0;return r2.json()}).then(function(im){im.forEach(function(z){if(byId[z.id]&&z.i)byId[z.id].data.images=z.i});return done()})})});
+P.catch(function(){P=null})}
 try{if(!/admin/i.test(location.hash+location.pathname+location.search)){start();window.fetch=function(u,o){try{var s=typeof u==='string'?u:(u&&u.url)||'';if(P&&Date.now()-t0<90000&&/\/rest\/v1\/products\?select=/.test(s)&&(!o||!o.method||o.method==='GET')){var h=(o&&o.headers)||{},a=h.Authorization||h.authorization||'';if(!a||a.indexOf(K)>0)return P.then(function(r){return r.clone()})}}catch(e){}return of.apply(this,arguments)}}}catch(e){}
 function ui(){if(document.getElementById('elp-msg'))return;var m=document.createElement('div');m.id='elp-msg';m.innerHTML='<span class="w">\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a\u2026</span><button class="f" type="button">\u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u062a\u062d\u0645\u064a\u0644. \u0627\u0636\u063a\u0637 \u0644\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629</button>';m.querySelector('.f').onclick=function(){location.reload()};document.body.appendChild(m)}
 if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
