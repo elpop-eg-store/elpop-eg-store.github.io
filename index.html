@@ -303,7 +303,7 @@ react-dom/cjs/react-dom-client.production.js:
       lgv+=(Math.max(-9,Math.min(9,-dA*1.6))-lgv)*0.18;
       skv+=(Math.max(-4,Math.min(4,dA*0.7))-skv)*0.15;
       obj.style.setProperty('--lg',lgv.toFixed(2));obj.style.setProperty('--sk',skv.toFixed(2));
-      obj.style.transform='rotateX('+tilt.toFixed(1)+'deg) rotateY('+ang.toFixed(1)+'deg)';
+      var ar=a*Math.PI/180,sn=Math.sin(ar),eff=(Math.cos(ar)>=0?0:180)+50*sn;obj.style.transform='rotateX('+tilt.toFixed(1)+'deg) rotateY('+eff.toFixed(1)+'deg)';
       var br=0.8+0.2*Math.cos(a*Math.PI/180);
       st.style.filter='brightness('+br.toFixed(2)+') drop-shadow(0 16px 14px rgba(0,0,0,.28))';
       rng.value=a;
