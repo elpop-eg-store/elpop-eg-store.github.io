@@ -522,7 +522,7 @@ window.__ELPOP_GEN={"هودي أوفرسايز قطن ٤٠٠ جرام": ["data:i
   }
   function got(rows){
     var list=(rows||[]).map(function(r){return r.data||{}}).filter(function(p){return p&&!p._deleted&&p.active!==false&&p.images&&p.images.length&&p.nameAr});
-    if(list.length){items=list;real=true;var h=document.getElementById('elpop-rail');if(h&&h.getAttribute('data-ready'))mount(true)}
+    if(list.length){try{var _ld=list.map(function(p,i){var o={'@type':'Product',name:p.nameAr,sku:p.sku||undefined,brand:{'@type':'Brand',name:'ELPOP'},offers:{'@type':'Offer',priceCurrency:'EGP',price:String(p.price),availability:'https://schema.org/InStock',url:'https://elpop-eg-store.github.io/'}};if(p.descAr)o.description=p.descAr;return {'@type':'ListItem',position:i+1,item:o}});var _s=document.createElement('script');_s.type='application/ld+json';_s.id='elpop-ld-products';_s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:_ld});var _o=document.getElementById('elpop-ld-products');if(_o)_o.remove();document.head.appendChild(_s)}catch(e){}items=list;real=true;var h=document.getElementById('elpop-rail');if(h&&h.getAttribute('data-ready'))mount(true)}
   }
   function load(t){
     fetch(SB+'/rest/v1/products?select=id,data',{headers:{apikey:K}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(got).catch(function(){if(t>0)setTimeout(function(){load(t-1)},2500)});
