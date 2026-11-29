@@ -566,6 +566,8 @@ var IC={"32": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2
 function icons(){var h=document.head;[].slice.call(h.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"],link[rel="shortcut icon"]')).forEach(function(l){l.remove()});
 [['icon','32x32',IC['32']],['icon','96x96',IC['96']],['apple-touch-icon','180x180',IC['180']]].forEach(function(a){var l=document.createElement('link');l.rel=a[0];l.type='image/png';l.setAttribute('sizes',a[1]);l.href=a[2];h.appendChild(l)})}
 icons();
+function lock(){var m={'32x32':IC['32'],'96x96':IC['96'],'180x180':IC['180']};[].forEach.call(document.head.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]'),function(l){var w=m[l.getAttribute('sizes')]||IC['96'];if(l.getAttribute('href')!==w)l.setAttribute('href',w)})}
+lock();new MutationObserver(lock).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});setInterval(lock,2000);
 function owner(){var sp=[].slice.call(document.querySelectorAll('span')).filter(function(e){return e.textContent.trim()==='ELPOP STORY'})[0];if(!sp)return;var hd=sp.parentElement;if(!hd||document.getElementById('elp-owner'))return;
 var d=document.createElement('section');d.id='elp-owner';d.setAttribute('aria-label','ELPOP MOHAMED SAAD');
 d.innerHTML='<div class="elp-ow-in"><img alt="ELPOP MOHAMED SAAD" width="320" height="427" decoding="async"><div class="elp-ow-cap"><span>ELPOP</span><b>MOHAMED SAAD</b></div></div>';
