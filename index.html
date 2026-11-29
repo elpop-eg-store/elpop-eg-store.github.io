@@ -627,4 +627,39 @@ new MutationObserver(function(){owner();home()}).observe(document.documentElemen
 </script>
 <script id="elp-hide-empty">(function(){function f(){try{document.querySelectorAll('section h2').forEach(function(h){if(/\u0627\u0644\u0623\u0643\u062b\u0631 \u0645\u0628\u064a\u0639/.test(h.textContent)){var s=h.closest('section');if(!s)return;var has=s.querySelector('img');var show=!!has;s.style.display=show?'':'none'}})}catch(e){}}
 new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});setInterval(f,1500);f()})();</script>
+<script id="elp-gsap">(function(){
+if(window.__elpGS)return;window.__elpGS=1;
+var de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
+var c=navigator.connection||{};
+if((mq&&mq.matches)||c.saveData||/2g/.test(c.effectiveType||''))return;
+function ld(u,cb){var s=document.createElement('script');s.src=u;s.async=true;s.crossOrigin='anonymous';s.onload=cb;document.head.appendChild(s)}
+function go(){
+ld('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js',function(){
+ld('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js',init)})}
+function init(){
+if(!window.gsap||!window.ScrollTrigger)return;
+gsap.registerPlugin(ScrollTrigger);var LT=de.classList.contains('elp-lite');
+var SEL='.group,section h2,section h2+p';
+var pending=[];
+function fresh(el){return !el.__g&&el.getBoundingClientRect().height>0&&!el.closest('.elpop-rail,.elpop-modal,header')}
+function scan(){
+ var els=[].slice.call(document.querySelectorAll(SEL)).filter(fresh);
+ var below=[];
+ els.forEach(function(el){el.__g=1;var r=el.getBoundingClientRect();if(r.top>innerHeight*0.95)below.push(el)});
+ if(!below.length)return;
+ gsap.set(below,{autoAlpha:0,y:LT?14:26});
+ ScrollTrigger.batch(below,{start:'top 92%',once:true,onEnter:function(b){gsap.to(b,{autoAlpha:1,y:0,duration:LT?.3:.55,ease:'power3.out',stagger:LT?.03:.07,overwrite:true,clearProps:'transform,opacity,visibility'})}});
+ // failsafe: never leave anything hidden
+ setTimeout(function(){below.forEach(function(el){if(getComputedStyle(el).visibility==='hidden'||el.style.opacity==='0'){gsap.to(el,{autoAlpha:1,y:0,duration:.3,clearProps:'all'})}})},6000);
+}
+var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){scan();ScrollTrigger.refresh()},120)}).observe(document.body,{childList:true,subtree:true});
+scan();
+// page transition: fade/slide main content when the URL changes
+if(LT)return;var main=document.querySelector('main')||document.getElementById('root');
+var last=location.href;
+setInterval(function(){if(location.href!==last){last=location.href;if(main){gsap.fromTo(main,{autoAlpha:.0,y:14},{autoAlpha:1,y:0,duration:.35,ease:'power2.out',clearProps:'transform,opacity,visibility'})}}},200);
+}
+if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('load',function(){setTimeout(go,1200)});
+})();
+</script>
 </body></html>
