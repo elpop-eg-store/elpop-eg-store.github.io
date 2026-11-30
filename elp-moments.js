@@ -97,9 +97,11 @@ function fixPrices(){var els=document.querySelectorAll('span,div,p,del,s');
   var t=(e.textContent||'').trim();if(t.length>14||t.indexOf('ج.م')<0)continue;
   e.__np=1;e.classList.add('elp-nw');var p=e.parentElement;if(p&&getComputedStyle(p).display==='flex')p.classList.add('elp-pw')}}
 /* bar: home is "on" only on the home page */
-function barFix(){var b=document.querySelector('#elp-bar button[aria-label="الرئيسية"]');if(!b)return;
+var barObs=null;
+function barFix(){var bar=document.getElementById('elp-bar');var b=bar&&bar.querySelector('button[aria-label="الرئيسية"]');if(!b)return;
  var s=history.state||{};var home=!s.p||s.p==='home';
- if(!home)b.classList.remove('on')}
+ if(!home&&b.classList.contains('on'))b.classList.remove('on');
+ if(!barObs){barObs=new MutationObserver(function(){barFix()});barObs.observe(b,{attributes:true,attributeFilter:['class']})}}
 /* hide unsupported discount badges (placeholder old prices) */
 function hideDisc(){var els=document.querySelectorAll('span,div');
  for(var i=0;i<els.length;i++){var e=els[i];if(e.__nd||e.children.length)continue;
