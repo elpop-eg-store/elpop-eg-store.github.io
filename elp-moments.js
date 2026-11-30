@@ -1,3 +1,4 @@
+(function(){var s=document.createElement('script');s.src='/elp-bar.js?v=1';s.defer=true;document.head.appendChild(s)})();
 /* ELPOP moments: light tactile feedback. No libraries. Transform/opacity only. */
 (function(){
 if(window.__ELP_MOMENTS)return;window.__ELP_MOMENTS=1;
