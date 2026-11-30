@@ -51,3 +51,67 @@ new MutationObserver(function(ms){if(lite())return;ms.forEach(function(m){m.adde
  if(cs.position==='fixed'&&cs.zIndex>=40&&n.getBoundingClientRect().height>300&&n.id!=='elp-fly'){
   n.animate([{opacity:0,transform:'translateY(18px) scale(.985)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}})})}).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* ELPOP polish v1: scroll progress, glass header, reveal on scroll, WhatsApp bubble, price wrap, focus rings. No libraries. Transform/opacity only. */
+(function(){
+if(window.__ELP_POLISH)return;window.__ELP_POLISH=1;
+var de=document.documentElement;
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function lite(){return de.classList.contains('elp-lite')}
+var css='html{scroll-behavior:smooth}'+
+'::selection{background:#FF2E00;color:#fff}'+
+'a,button{-webkit-tap-highlight-color:transparent}'+
+'a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #FF2E00;outline-offset:2px}'+
+'#elp-prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;transform-origin:100% 50%;transform:scaleX(0);background:linear-gradient(270deg,#FF2E00,#ff7a4d);will-change:transform}'+
+'html.elp-dark #elp-prog{filter:invert(1) hue-rotate(180deg)}'+
+'header.elp-hs{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);background-color:rgba(255,255,255,.78)!important;box-shadow:0 6px 24px rgba(0,0,0,.08)}'+
+'html.elp-lite header.elp-hs{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(255,255,255,.96)!important}'+
+'a[aria-label="WhatsApp"].fixed{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(60,220,130,.9),rgba(8,150,80,.82))!important;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 10px 24px rgba(8,150,80,.35),inset 0 1px 0 rgba(255,255,255,.55)!important}'+
+'html:not(.elp-dark) a[aria-label="WhatsApp"].fixed.bg-emerald-600{background:linear-gradient(180deg,rgba(60,220,130,.92),rgba(8,150,80,.85))!important}'+
+'html.elp-dark a[aria-label="WhatsApp"].fixed{filter:invert(1) hue-rotate(180deg)}'+
+'@media(max-width:1023px){a[aria-label="WhatsApp"].fixed{width:56px;padding:0!important;font-size:0!important;gap:0!important;justify-content:center}a[aria-label="WhatsApp"].fixed svg{width:26px!important;height:26px!important}}'+
+'a[aria-label="WhatsApp"].fixed::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,211,102,.55);animation:elpwa 2.8s ease-out infinite;pointer-events:none}'+
+'@keyframes elpwa{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%,100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}'+
+'html.elp-lite a[aria-label="WhatsApp"].fixed::before{display:none}'+
+'@media(prefers-reduced-motion:reduce){a[aria-label="WhatsApp"].fixed::before{display:none}html{scroll-behavior:auto}}'+
+'.elp-nw{white-space:nowrap}.elp-pw{flex-wrap:wrap}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+/* scroll progress + glass header */
+var pr=document.createElement('div');pr.id='elp-prog';pr.setAttribute('aria-hidden','true');document.body.appendChild(pr);
+var tk=0;
+function onScroll(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;
+ var h=de.scrollHeight-innerHeight;pr.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
+ var hd=document.querySelector('header');if(hd)hd.classList.toggle('elp-hs',scrollY>24)})}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+/* price wrap fix */
+function fixPrices(){var els=document.querySelectorAll('span,div,p,del,s');
+ for(var i=0;i<els.length;i++){var e=els[i];if(e.__np||e.children.length)continue;
+  var t=(e.textContent||'').trim();if(t.length>14||t.indexOf('ج.م')<0)continue;
+  e.__np=1;e.classList.add('elp-nw');var p=e.parentElement;if(p&&getComputedStyle(p).display==='flex')p.classList.add('elp-pw')}}
+/* bar: home is "on" only on the home page */
+function barFix(){var b=document.querySelector('#elp-bar button[aria-label="الرئيسية"]');if(!b)return;
+ var s=history.state||{};var home=!s.p||s.p==='home';
+ if(!home)b.classList.remove('on')}
+/* reveal on scroll */
+var io=null;
+if(!RM&&'IntersectionObserver' in window&&Element.prototype.animate){
+ io=new IntersectionObserver(function(es){es.forEach(function(en){
+  if(!en.isIntersecting)return;var el=en.target;io.unobserve(el);
+  if(lite())return;
+  var r=en.boundingClientRect;if(r.top<innerHeight*.55)return;
+  var idx=el.__ri||0;
+  el.animate([{opacity:0,transform:'translateY(26px) scale(.985)'},{opacity:1,transform:'none'}],{duration:520,delay:Math.min(idx,4)*70,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})})},{threshold:.12});
+}
+function watchReveal(){if(!io)return;
+ var root=document.getElementById('root');if(!root)return;
+ var sel='section h2,section .grid>*,section article,footer>div>*';
+ var els=root.querySelectorAll(sel);
+ for(var i=0;i<els.length;i++){var e=els[i];if(e.__rv)continue;
+  if(e.closest('header,#elp-bar,[role=dialog],dialog,.fixed'))continue;
+  var r=e.getBoundingClientRect();if(r.width<60||r.height<24)continue;
+  e.__rv=1;var sib=e.parentElement?Array.prototype.indexOf.call(e.parentElement.children,e):0;e.__ri=sib;io.observe(e)}}
+var t3=0;function tick(){if(t3)return;t3=setTimeout(function(){t3=0;fixPrices();watchReveal();barFix();onScroll()},250)}
+new MutationObserver(tick).observe(document.getElementById('root')||document.body,{childList:true,subtree:true});
+addEventListener('popstate',tick);
+setTimeout(tick,300);
+})();
