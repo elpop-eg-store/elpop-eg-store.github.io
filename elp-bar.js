@@ -10,10 +10,8 @@ var css='@media(min-width:1024px){#elp-bar{display:none!important}}'+
 '#elp-bar{position:fixed;z-index:38;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:64px;display:flex;align-items:stretch;justify-content:space-around;direction:rtl;padding:6px;border-radius:32px;'+
 'background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);'+
 'border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.04);font-family:inherit}'+
-'html.elp-dark #elp-bar{background:linear-gradient(180deg,rgba(60,60,64,.6),rgba(28,28,30,.46));border-color:rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}'+
-'html.elp-lite #elp-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.94)}html.elp-lite.elp-dark #elp-bar{background:rgba(34,34,36,.96)}'+
+'html.elp-lite #elp-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.94)}'+
 '#elp-bar button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#3a3a3c;border-radius:26px;font-size:10.5px;font-weight:700;line-height:1;padding:0;-webkit-tap-highlight-color:transparent}'+
-'html.elp-dark #elp-bar button{color:#e5e5ea}'+
 '#elp-bar button.on{color:#FF2E00;background:rgba(255,46,0,.1)}'+
 '#elp-bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}'+
 '#elp-bar .b{position:absolute;top:5px;left:50%;margin-left:5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF2E00;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.85)}'+
@@ -49,4 +47,49 @@ new MutationObserver(q).observe(document.getElementById('root')||document.body,{
 new MutationObserver(q).observe(de,{attributes:true,attributeFilter:['class']});
 addEventListener('scroll',q,{passive:true});
 sync();
+})();
+
+/* v2: dark-mode repair + glass buttons. Dark mode is an html invert filter, so dark-by-design blocks are counter-inverted and the bar uses its light glass (inverts to dark). */
+(function(){
+if(window.__ELP_GLASS)return;window.__ELP_GLASS=1;
+var de=document.documentElement;
+var css='html.elp-dark .elp-kd{filter:invert(1) hue-rotate(180deg)}html.elp-dark .elp-kd img,html.elp-dark .elp-kd video{filter:none}'+
+'.elp-gb{-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s,background-color .25s}'+
+'.elp-gs{position:relative}.elp-gb.elp-gx{overflow:hidden}'+
+'.elp-gb.elp-gd{background:linear-gradient(180deg,rgba(60,60,66,.72),rgba(10,10,10,.62))!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.4)!important}'+
+'.elp-gb.elp-gr{background:linear-gradient(180deg,rgba(255,110,70,.82),rgba(255,46,0,.7))!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:0 8px 20px rgba(255,46,0,.28),inset 0 1px 0 rgba(255,255,255,.55)!important}'+
+'.elp-gb.elp-gl{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18))!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.7)!important}'+
+'.elp-gb.elp-gc{border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 8px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.5)!important;filter:saturate(1.05)}'+
+'.elp-gb:hover{transform:translateY(-1px)}'+
+'.elp-gb.elp-gx::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%);animation:elpsh 4.6s ease-in-out infinite;animation-delay:var(--d,0s)}'+
+'@keyframes elpsh{0%,62%{transform:translateX(-130%)}100%{transform:translateX(230%)}}'+
+'html.elp-lite .elp-gb{-webkit-backdrop-filter:none;backdrop-filter:none}html.elp-lite .elp-gb.elp-gx::after{display:none}'+
+'@media(prefers-reduced-motion:reduce){.elp-gb.elp-gx::after{display:none}}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+function lum(c){var m=c.match(/[\d.]+/g);if(!m||m.length<3)return null;if(m.length>3&&+m[3]<.5)return null;return +m[0]+ +m[1]+ +m[2]}
+var n=0;
+function run(){
+ var els=document.body.querySelectorAll('section,footer,div,button,a[href]');
+ for(var i=0;i<els.length;i++){var e=els[i];
+  if(e.closest('#elp-bar')||e.closest('.elp-kd')&&!e.classList.contains('elp-kd'))continue;
+  var tg=e.tagName;
+  if(tg==='BUTTON'||tg==='A'){
+   if(e.dataset.g)continue;
+   var r=e.getBoundingClientRect();if(r.width<84||r.height<34||r.height>90||e.closest('header,dialog,[role=dialog],input'))continue;
+   var s=getComputedStyle(e),bg=lum(s.backgroundColor),bd=parseFloat(s.borderTopWidth)>0;
+   if(bg===null&&!bd)continue;
+   if(s.borderRadius==='0px'&&bg===null)continue;
+   var t=null;
+   if(bg!==null){var m=s.backgroundColor.match(/[\d.]+/g);var mx=Math.max(+m[0],+m[1],+m[2]),mn=Math.min(+m[0],+m[1],+m[2]);t=(+m[0]>200&&+m[1]<120&&+m[2]<90)?'elp-gr':(mx-mn>70?'elp-gc':(+m[0]+ +m[1]+ +m[2]<200?'elp-gd':'elp-gl'))}else t='elp-gl';
+   e.dataset.g=1;e.classList.add('elp-gb',t);
+   if(s.position==='static')e.classList.add('elp-gs');
+   if((t==='elp-gd'||t==='elp-gr'||t==='elp-gc')&&(s.position==='static'||s.position==='relative')){e.classList.add('elp-gx');e.style.setProperty('--d',(n++%5)*.7+'s')}
+  }else if(!e.classList.contains('elp-kd')&&!e.dataset.k){
+   var r2=e.getBoundingClientRect();if(r2.width<200||r2.height<40)continue;
+   var l=lum(getComputedStyle(e).backgroundColor);
+   if(l!==null&&l<150&&tg!=='BUTTON'&&!e.closest('header')){e.dataset.k=1;e.classList.add('elp-kd')}
+  }}}
+var t2=0;function q(){if(t2)return;t2=setTimeout(function(){t2=0;run()},250)}
+new MutationObserver(q).observe(document.getElementById('root')||document.body,{childList:true,subtree:true});
+setTimeout(run,400);addEventListener('scroll',q,{passive:true});
 })();
