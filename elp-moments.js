@@ -76,8 +76,8 @@ var css='html{scroll-behavior:smooth}'+
 '@media(prefers-reduced-motion:reduce){a[aria-label="WhatsApp"].fixed::before{display:none}html{scroll-behavior:auto}}'+
 '.elp-nw{white-space:nowrap}.elp-pw{flex-wrap:wrap}'+
 '.line-through:not(button):not(.cursor-not-allowed){display:none!important}.elp-nd{display:none!important}'+
-'#elp-sticky{position:fixed;z-index:37;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:10px;direction:rtl;padding:8px 8px 8px 8px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.8));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.8);font-family:inherit}'+
-'html.elp-st a[aria-label="WhatsApp"].fixed{bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}#elp-sticky.on{display:flex}@media(min-width:1024px){#elp-sticky{display:none!important}}'+
+'#elp-sticky{position:fixed;z-index:37;left:84px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:10px;direction:rtl;padding:8px 8px 8px 8px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.8));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.8);font-family:inherit}'+
+'html.elp-st a[aria-label="WhatsApp"].fixed{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}html.elp-st body{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}#elp-sticky.on{display:flex}@media(min-width:1024px){#elp-sticky{display:none!important}}'+
 '#elp-sticky .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-inline-start:8px}'+
 '#elp-sticky .n b{font-size:12.5px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
 '#elp-sticky .n i{font-style:normal;font-size:12px;font-weight:700;color:#555}'+
@@ -106,6 +106,16 @@ function barFix(){var bar=document.getElementById('elp-bar');var b=bar&&bar.quer
 function hideDisc(){var els=document.querySelectorAll('span,div');
  for(var i=0;i<els.length;i++){var e=els[i];if(e.__nd||e.children.length)continue;
   if(/^[-+]?\d{1,2}%[-+]?$/.test((e.textContent||'').trim())){e.__nd=1;e.classList.add('elp-nd')}}}
+
+/* immediate (pre-paint) hiding of discount badges as nodes are added */
+var DR=/^[-+]?\d{1,2}%[-+]?$/;
+function dchk(n){if(n.nodeType!==1)return;
+ if(!n.children.length){if(!n.__nd&&DR.test((n.textContent||'').trim())){n.__nd=1;n.classList.add('elp-nd')}return}
+ var ls=n.querySelectorAll('span,div');for(var i=0;i<ls.length;i++){var e=ls[i];if(e.__nd||e.children.length)continue;if(DR.test((e.textContent||'').trim())){e.__nd=1;e.classList.add('elp-nd')}}}
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
+ if(m.type==='characterData'){if(m.target.parentElement)dchk(m.target.parentElement);continue}
+ for(var j=0;j<m.addedNodes.length;j++)dchk(m.addedNodes[j])}}).observe(document.getElementById('root')||document.body,{childList:true,subtree:true,characterData:true});
+dchk(document.getElementById('root')||document.body);
 /* sticky add-to-cart on product page (mobile) */
 var sk=null;
 function atc(){var bs=document.querySelectorAll('main button,#root button');
