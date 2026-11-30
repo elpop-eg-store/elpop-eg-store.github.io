@@ -200,3 +200,40 @@ var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i
 mo.observe(root,{childList:true,subtree:true,characterData:true});
 pass();setInterval(function(){if(!document.hidden)pass()},2500);addEventListener('popstate',function(){setTimeout(pass,100)});
 })();
+/* ELPOP honesty pass: label the demo catalogue, neutral care copy, no sales claims. */
+(function(){
+if(window.__ELP_HONESTY)return;window.__ELP_HONESTY=1;
+var WA='01111465578';
+var NOTE='كتالوج تجريبي — السعر النهائي والتوفر بنأكدهم معاك على واتساب قبل الشحن.';
+var MAP={
+ 'اغسل بالماء البارد على الوجه المقلوب، ولا تستخدم مبيضات.':'تعليمات الغسيل هنأكدها معاك قبل الشحن.',
+ 'تصفح الأكثر مبيعاً':'تصفح المجموعة',
+ 'الأكثر مبيعاً':'كل المنتجات'
+};
+function bar(){
+ var d=document.createElement('div');d.id='elp-demo-note';d.setAttribute('dir','rtl');d.setAttribute('role','note');
+ d.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#111;color:#fff;font-size:12px;line-height:1.5;padding:7px 12px;border-bottom:1px solid #FF2E00;text-align:center;position:relative;z-index:5';
+ d.innerHTML='<span style="width:7px;height:7px;border-radius:50%;background:#FF2E00;flex:0 0 auto"></span><span>'+NOTE+'</span><a href="https://wa.me/20'+WA.slice(1)+'" target="_blank" rel="noopener" style="color:#FF2E00;font-weight:800;text-decoration:none;white-space:nowrap">واتساب '+WA+'</a>';
+ return d;
+}
+function swap(){
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,t,k;
+ while(n=w.nextNode()){t=n.nodeValue;if(!t||t.length<6)continue;
+  for(k in MAP){if(t.indexOf(k)>-1){n.nodeValue=t.split(k).join(MAP[k]);}}}
+}
+function hide3d(){
+ var els=document.querySelectorAll('button,span,div'),i,e,t,p;
+ for(i=0;i<els.length;i++){e=els[i];if(e.children.length)continue;t=(e.textContent||'').trim();
+  if(t==='عرض 3D'||t==='360°'||t==='360 3D'||t==='3D'){p=e.closest('button')||e.parentElement;if(p&&p!==document.body&&p!==document.documentElement)p.style.display='none';}}
+}
+function pass(){
+ hide3d();
+ var h=document.querySelector('header');
+ if(h&&!document.getElementById('elp-demo-note')){try{h.insertAdjacentElement('afterend',bar());}catch(e){}}
+ swap();
+}
+pass();
+setTimeout(pass,800);setTimeout(pass,2000);setTimeout(pass,4000);
+new MutationObserver(function(){pass();}).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(pass,1500);
+})();
