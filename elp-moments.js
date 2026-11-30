@@ -152,3 +152,51 @@ new MutationObserver(tick).observe(document.getElementById('root')||document.bod
 addEventListener('popstate',tick);
 setTimeout(tick,300);setInterval(function(){if(!document.hidden){fixPrices();hideDisc()}},2000);addEventListener('scroll',function(){clearTimeout(window.__elpsc);window.__elpsc=setTimeout(hideDisc,120)},{passive:true});
 })();
+
+/* ELPOP claims guard: no invented measurements, fabric specs, stock or service promises. Placeholder data is replaced by honest Arabic text until real data is added. */
+(function(){
+if(window.__ELP_CLAIMS)return;window.__ELP_CLAIMS=1;
+var WA='01111465578';
+var R=[
+['في صفحة كل منتج دليل مقاسات بالسنتيمتر. القصات أوفرسايز، ولو بين مقاسين خد الأصغر.','مقاسات كل منتج بالسنتيمتر هتتضاف قريبًا. لحد ما تتضاف، كلمنا على واتساب '+WA+' قبل ما تطلب وهنساعدك تختار المقاس.'],
+['من 2 إلى 4 أيام عمل، وتوصيل سريع خلال 24 ساعة للقاهرة والجيزة.','من 2 إلى 4 أيام عمل.'],
+['أيوه، خلال 14 يوم من الاستلام والقطعة بحالتها وعليها التيكت.','أيوه، خلال 14 يوم من الاستلام. كلمنا على واتساب '+WA+' وهنوضحلك الخطوات.'],
+['التوصيل العادي من 2 إلى 4 أيام عمل، والسريع خلال 24 ساعة داخل القاهرة والجيزة.','التوصيل من 2 إلى 4 أيام عمل.'],
+['14 يوم من الاستلام بشرط إن القطعة غير مستعملة وعليها التيكت. بنرجع المبلغ بنفس طريقة الدفع بعد فحص القطعة.','14 يوم من الاستلام. تفاصيل خطوات الاستبدال والاسترجاع بنأكدها معاك على واتساب '+WA+'.'],
+['الأسعار بالجنيه المصري وشاملة الضريبة.','الأسعار بالجنيه المصري.'],
+['متوفر في المخزون','هنأكد توفر المقاس معاك قبل الشحن'],
+['دفع آمن','الدفع عند الاستلام']
+];
+var WR=/\s*[\d٠-٩]+\s*(?:جرام|gsm)/gi;
+function prod(){var s=history.state||{};return s.p==='product'}
+function fixNode(n){var v=n.nodeValue;if(!v||v.length<3)return;var o=v,p=n.parentElement;if(!p)return;
+ if(p.closest('script,style,input,textarea'))return;
+ for(var i=0;i<R.length;i++){if(v.indexOf(R[i][0])>-1)v=v.split(R[i][0]).join(R[i][1])}
+ if(prod()&&!p.closest('header,footer,#elp-sticky')){
+  if(/^\s*\d{1,3}\s*%\s*\S/.test(v)&&v.length<90)v='تفاصيل الخامة لهذا المنتج هتتضاف قريبًا.';
+  else if(p.tagName==='P'&&v.length>24&&/(جرام|gsm)/i.test(v))v='وصف المنتج هيتضاف قريبًا.';
+ }
+ if(WR.test(v)){WR.lastIndex=0;v=v.replace(WR,'')}WR.lastIndex=0;
+ if(v!==o)n.nodeValue=v}
+function walk(root){var w=document.createTreeWalker(root,4,null),n;while((n=w.nextNode()))fixNode(n)}
+function hide(e){if(e&&!e.classList.contains('elp-nd'))e.classList.add('elp-nd')}
+function sections(){
+ document.querySelectorAll('h2').forEach(function(h){var t=h.textContent||'';
+  if(t.indexOf('انضم لعائلة ELPOP')>-1||t.indexOf('@ELPOP.EG')>-1)hide(h.closest('section'))});
+ document.querySelectorAll('a[href="#social"],a[href="#tiktok"]').forEach(hide);
+ document.querySelectorAll('table').forEach(function(tb){if(tb.__sg)return;var t=tb.textContent||'';
+  if(t.indexOf('الصدر')<0&&t.indexOf('الطول')<0)return;tb.__sg=1;
+  var m=document.createElement('div');m.className='elp-sgm';m.dir='rtl';
+  m.style.cssText='padding:18px 8px;text-align:center;line-height:1.9;font-weight:700';
+  m.innerHTML='مقاسات كل منتج بالسنتيمتر هتتضاف قريبًا.<br><span style="font-weight:500;color:#555">قبل ما تطلب، ابعتلنا على واتساب وهنأكد لك المقاس المناسب.</span><br><a href="https://wa.me/20'+WA.slice(1)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;padding:10px 22px;border-radius:999px;background:#0a0a0a;color:#fff;font-weight:800;text-decoration:none">واتساب '+WA+'</a>';
+  tb.parentNode.insertBefore(m,tb);hide(tb);
+  var nx=tb.parentNode.querySelectorAll('p,div');nx.forEach(function(e){if(!e.children.length&&(e.textContent||'').indexOf('القياسات تقريبية')>-1)hide(e)})})}
+var root=document.getElementById('root')||document.body;
+function pass(){walk(root);sections()}
+var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
+ if(m.type==='characterData'){fixNode(m.target);continue}
+ for(var j=0;j<m.addedNodes.length;j++){var a=m.addedNodes[j];if(a.nodeType===3)fixNode(a);else if(a.nodeType===1)walk(a)}}
+ sections()});
+mo.observe(root,{childList:true,subtree:true,characterData:true});
+pass();setInterval(function(){if(!document.hidden)pass()},2500);addEventListener('popstate',function(){setTimeout(pass,100)});
+})();
