@@ -74,7 +74,15 @@ var css='html{scroll-behavior:smooth}'+
 '@keyframes elpwa{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%,100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}'+
 'html.elp-lite a[aria-label="WhatsApp"].fixed::before{display:none}'+
 '@media(prefers-reduced-motion:reduce){a[aria-label="WhatsApp"].fixed::before{display:none}html{scroll-behavior:auto}}'+
-'.elp-nw{white-space:nowrap}.elp-pw{flex-wrap:wrap}';
+'.elp-nw{white-space:nowrap}.elp-pw{flex-wrap:wrap}'+
+'.line-through:not(button):not(.cursor-not-allowed){display:none!important}.elp-nd{display:none!important}'+
+'#elp-sticky{position:fixed;z-index:37;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:10px;direction:rtl;padding:8px 8px 8px 8px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.8));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.8);font-family:inherit}'+
+'html.elp-st a[aria-label="WhatsApp"].fixed{bottom:calc(156px + env(safe-area-inset-bottom,0px))!important}#elp-sticky.on{display:flex}@media(min-width:1024px){#elp-sticky{display:none!important}}'+
+'#elp-sticky .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-inline-start:8px}'+
+'#elp-sticky .n b{font-size:12.5px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+'#elp-sticky .n i{font-style:normal;font-size:12px;font-weight:700;color:#555}'+
+'#elp-sticky button{flex:none;height:44px;padding:0 20px;border:0;border-radius:18px;background:linear-gradient(180deg,#333,#0a0a0a);color:#fff;font-weight:800;font-size:14px;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}'+
+'html.elp-lite #elp-sticky{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.96)}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 /* scroll progress + glass header */
 var pr=document.createElement('div');pr.id='elp-prog';pr.setAttribute('aria-hidden','true');document.body.appendChild(pr);
@@ -82,7 +90,7 @@ var tk=0;
 function onScroll(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;
  var h=de.scrollHeight-innerHeight;pr.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';
  var hd=document.querySelector('header');if(hd)hd.classList.toggle('elp-hs',scrollY>24)})}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('scroll',function(){onScroll();if(sk||document.querySelector('h1'))stickyTick()},{passive:true});onScroll();
 /* price wrap fix */
 function fixPrices(){var els=document.querySelectorAll('span,div,p,del,s');
  for(var i=0;i<els.length;i++){var e=els[i];if(e.__np||e.children.length)continue;
@@ -92,6 +100,23 @@ function fixPrices(){var els=document.querySelectorAll('span,div,p,del,s');
 function barFix(){var b=document.querySelector('#elp-bar button[aria-label="الرئيسية"]');if(!b)return;
  var s=history.state||{};var home=!s.p||s.p==='home';
  if(!home)b.classList.remove('on')}
+/* hide unsupported discount badges (placeholder old prices) */
+function hideDisc(){var els=document.querySelectorAll('span,div');
+ for(var i=0;i<els.length;i++){var e=els[i];if(e.__nd||e.children.length)continue;
+  if(/^[-+]?\d{1,2}%[-+]?$/.test((e.textContent||'').trim())){e.__nd=1;e.classList.add('elp-nd')}}}
+/* sticky add-to-cart on product page (mobile) */
+var sk=null;
+function atc(){var bs=document.querySelectorAll('main button,#root button');
+ for(var i=0;i<bs.length;i++){var b=bs[i];if((b.textContent||'').trim()==='أضف للسلة'&&!b.closest('#elp-sticky,header,[role=dialog],dialog,.fixed'))return b}return null}
+function stickyTick(){
+ var b=atc();
+ if(!b){if(sk)sk.classList.remove('on');de.classList.remove('elp-st');return}
+ if(!sk){sk=document.createElement('div');sk.id='elp-sticky';sk.innerHTML='<div class="n"><b></b><i></i></div><button type="button">أضف للسلة</button>';
+  sk.querySelector('button').addEventListener('click',function(){var a=atc();if(a)a.click()});document.body.appendChild(sk)}
+ var h1=document.querySelector('h1');sk.querySelector('b').textContent=h1?h1.textContent.trim():'';
+ var pr='';var c=b;for(var k=0;k<6&&c&&!pr;k++){c=c.parentElement;if(!c)break;var ls=c.querySelectorAll('span,div,p');for(var j=0;j<ls.length;j++){var l=ls[j];if(l.children.length)continue;var t=(l.textContent||'').trim();if(t.length<14&&t.indexOf('ج.م')>-1&&!l.classList.contains('line-through')){pr=t;break}}}
+ sk.querySelector('i').textContent=pr;
+ var r=b.getBoundingClientRect();var on=r.bottom<0||r.top>innerHeight;sk.classList.toggle('on',on);de.classList.toggle('elp-st',on)}
 /* reveal on scroll */
 var io=null;
 if(!RM&&'IntersectionObserver' in window&&Element.prototype.animate){
@@ -110,8 +135,8 @@ function watchReveal(){if(!io)return;
   if(e.closest('header,#elp-bar,[role=dialog],dialog,.fixed'))continue;
   var r=e.getBoundingClientRect();if(r.width<60||r.height<24)continue;
   e.__rv=1;var sib=e.parentElement?Array.prototype.indexOf.call(e.parentElement.children,e):0;e.__ri=sib;io.observe(e)}}
-var t3=0;function tick(){if(t3)return;t3=setTimeout(function(){t3=0;fixPrices();watchReveal();barFix();onScroll()},250)}
+var t3=0;function tick(){if(t3)return;t3=setTimeout(function(){t3=0;fixPrices();hideDisc();watchReveal();barFix();onScroll();stickyTick()},250)}
 new MutationObserver(tick).observe(document.getElementById('root')||document.body,{childList:true,subtree:true});
 addEventListener('popstate',tick);
-setTimeout(tick,300);
+setTimeout(tick,300);setInterval(function(){if(!document.hidden){fixPrices();hideDisc()}},2000);addEventListener('scroll',function(){clearTimeout(window.__elpsc);window.__elpsc=setTimeout(hideDisc,120)},{passive:true});
 })();
