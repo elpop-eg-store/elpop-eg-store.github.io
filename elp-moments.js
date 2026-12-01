@@ -256,12 +256,14 @@ var CSS=[
 'html.elp-dark .elp-card:hover{border-color:rgba(255,46,0,.6)!important;box-shadow:0 18px 40px -22px rgba(0,0,0,.9)}',
 '#elp-promo{margin:34px 16px 8px;border-radius:24px;padding:30px 24px;background:radial-gradient(circle at 12% 0%,#3a0d05 0,#0a0a0a 62%);color:#fff;display:flex;flex-direction:column;gap:14px;align-items:flex-start;overflow:hidden;position:relative}',
 '#elp-promo:after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ff2e0055,transparent 70%)}',
-'#elp-promo .eb{font-size:11px;letter-spacing:2.5px;font-weight:900;color:#ff6a45}',
+'#elp-promo .eb{font-size:11.5px;letter-spacing:1px;font-weight:900;color:#ff7a58;max-width:100%;overflow-wrap:anywhere;line-height:1.7}',
 '#elp-promo h3{margin:0;font-size:26px;line-height:1.3;font-weight:900}',
 '#elp-promo p{margin:0;font-size:13px;line-height:1.9;color:#cfcac7;max-width:420px}',
 '#elp-promo a{margin-top:4px;display:inline-flex;align-items:center;gap:8px;background:#FF2E00;color:#fff;font-weight:900;font-size:13px;padding:12px 22px;border-radius:999px;text-decoration:none;box-shadow:0 12px 28px -14px #ff2e00}',
 '#elp-promo a:active{transform:scale(.97)}',
-'.min-h-0.bg-white{background:#F6F5F2!important}',
+'html:not(.elp-dark) .min-h-0.bg-white{background:#F6F5F2!important}',
+'html.elp-dark .elp-card,html.elp-dark .elp-card *{color:#f2f2f2!important}',
+'html.elp-dark .elp-card .elp-price{color:#FF5A36!important}',
 '.elp-price{color:#FF2E00!important;font-weight:900!important;letter-spacing:-.2px}',
 'html.elp-dark .elp-price{color:#FF5A36!important}'
 ].join('\n');
@@ -282,7 +284,7 @@ function promo(){
  if(document.getElementById('elp-promo'))return;
  var f=document.querySelector('footer');if(!f)return;
  var d=document.createElement('section');d.id='elp-promo';d.setAttribute('dir','rtl');
- d.innerHTML='<div class="eb">ELPOP / WEAR YOUR STYLE</div><h3>خليك مختلف مع ELPOP</h3><p>قطع ستريت وير بقصات أوفرسايز وخامات ثقيلة، وطلب سهل مع الدفع عند الاستلام في كل محافظات مصر.</p><a href="#products">تسوق المجموعة</a>';
+ d.innerHTML='<div class="eb">ستايل الشارع المصري</div><h3>خليك مختلف مع ELPOP</h3><p>قطع ستريت وير بقصات أوفرسايز وخامات ثقيلة، وطلب سهل مع الدفع عند الاستلام في كل محافظات مصر.</p><a href="#products">تسوق المجموعة</a>';
  f.parentNode.insertBefore(d,f);
 }
 function pass(){style();tag();price();promo()}
