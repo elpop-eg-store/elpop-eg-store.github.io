@@ -333,42 +333,11 @@ function pickImg(btn,card){
   var a=r.width*r.height;if(a>bestA){bestA=a;best=list[i];}}
  return best;
 }
-function sameSrc(a,b){if(!a||!b)return false;var n=Math.min(60,a.length);return a.slice(-n)===b.slice(-n)}
-function drawerThumb(src,exclude){
- var all=document.querySelectorAll('img'),i,im,q;
- for(i=0;i<all.length;i++){im=all[i];
-  if(im===exclude)continue;if(im.closest('.elp-card'))continue;
-  if(!sameSrc(im.currentSrc||im.src,src))continue;
-  q=im.getBoundingClientRect();
-  if(q.width>=40&&q.width<=180&&q.height>=40)return im;}
- return null;
-}
-function fly(img,btn){
- if(!img)return;
- var r=img.getBoundingClientRect();
- if(r.width<80)return;
- var src=img.currentSrc||img.src;
- var c=img.cloneNode(true);c.className='elp-fly';c.removeAttribute('style');
- c.style.left=r.left+'px';c.style.top=r.top+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';
- document.body.appendChild(c);
- var t0=Date.now(),done=false;
- var iv=setInterval(function(){
-  var t=drawerThumb(src,img);
-  if(!t){if(Date.now()-t0>900){clearInterval(iv);if(!done){done=true;c.style.opacity='0';setTimeout(function(){c.remove()},320)}}return;}
-  clearInterval(iv);done=true;
-  var q=t.getBoundingClientRect();
-  t.style.transition='opacity .18s';t.style.opacity='0.15';
-  c.style.transform='translate('+(q.left+q.width/2-r.left-r.width/2)+'px,'+(q.top+q.height/2-r.top-r.height/2)+'px) scale(.16)';
-  c.style.opacity='.35';
-  setTimeout(function(){t.style.opacity='';c.remove()},420);
- },40);
-}
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('button');if(!b)return;
  var label=(b.innerText||'').trim();
  if(!/أضف للسلة/.test(label))return;
  var card=b.closest('.elp-card');
- fly(pickImg(b,card),b);
  var old=b.innerText;b.classList.add('elp-shake');
  setTimeout(function(){b.classList.remove('elp-shake')},360);
  if(b.dataset.elpBusy)return;b.dataset.elpBusy='1';
@@ -419,19 +388,6 @@ document.addEventListener('click',function(e){
   var img=card.querySelector('img');
   if(img&&!card.querySelector('.elp-price')===false)heroFly(card,img);
  }
- var b=e.target.closest?e.target.closest('button,a,[role=button]'):null;
- if(!b)return;
- var t=((b.innerText||'')+' '+(b.getAttribute('aria-label')||'')).trim();
- if(!/الوضع|theme|dark mode|light mode/i.test(t))return;
- if(RM)return;
- var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
- de.style.transition='none';
- de.style.clipPath='circle(0px at '+x+'px '+y+'px)';
- requestAnimationFrame(function(){requestAnimationFrame(function(){
-  de.style.transition='clip-path .55s cubic-bezier(.2,.75,.3,1)';
-  de.style.clipPath='circle(160% at '+x+'px '+y+'px)';
-  setTimeout(function(){de.style.transition='';de.style.clipPath=''},640);
- })});
 },true);
 var MAP={'MOST WANTED':'من التشكيلة','FRESH DROP':'إصدار جديد','BEST SELLERS':'من التشكيلة','NEW ARRIVALS':'وصل حديثاً'};
 function arabic(){
