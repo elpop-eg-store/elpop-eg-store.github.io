@@ -6,7 +6,15 @@
 <meta name="theme-color" content="#080a09">
 <title>ELPOP | البوب — اكتشف أسلوبك</title>
 <meta name="description" content="ELPOP — ملابس ستريت وير في مصر. اطلب على واتساب، الدفع عند الاستلام أو فودافون كاش أو إنستاباي.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/26-icon-180.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/27-favicon-48.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ELPOP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="extras.css">
 </head>
 <body>
 <div class="announcement">كتالوج تجريبي — الأسعار والتوفر بنأكدهم معاك على واتساب قبل الشحن</div>
@@ -58,7 +66,7 @@
 
 <div class="overlay" id="overlay" onclick="closeDrawers()"></div>
 <aside class="drawer" id="cartDrawer"><div class="drawer-head"><h3>سلة المشتريات</h3><button class="close" onclick="closeDrawers()" aria-label="إغلاق">✕</button></div><div class="cart-items" id="cartItems"></div><div class="total"><span>الإجمالي</span><span id="cartTotal">0 ج.م</span></div><button class="btn btn-primary" onclick="startCheckout()">إتمام الطلب ←</button><p class="fineprint">التوصيل بيتحدد على واتساب حسب المحافظة، والسعر النهائي بنأكده قبل الشحن.</p></aside>
-<aside class="drawer" id="menuDrawer"><div class="drawer-head"><a class="logo" href="#">EL<span>POP</span></a><button class="close" onclick="closeDrawers()" aria-label="إغلاق">✕</button></div><div class="menu-links"><a href="#home" onclick="closeDrawers()">الرئيسية</a><a href="#collections" onclick="closeDrawers()">المجموعات</a><a href="#shop" onclick="closeDrawers()">تسوق الآن</a><a href="#about" onclick="closeDrawers()">عن ELPOP</a><a href="admin.html">لوحة التحكم</a></div></aside>
+<aside class="drawer" id="menuDrawer"><div class="drawer-head"><a class="logo" href="#">EL<span>POP</span></a><button class="close" onclick="closeDrawers()" aria-label="إغلاق">✕</button></div><div class="menu-links"><a href="#" onclick="closeDrawers();elpopInstall();return false">تثبيت التطبيق</a><a href="#home" onclick="closeDrawers()">الرئيسية</a><a href="#collections" onclick="closeDrawers()">المجموعات</a><a href="#shop" onclick="closeDrawers()">تسوق الآن</a><a href="#about" onclick="closeDrawers()">عن ELPOP</a><a href="admin.html">لوحة التحكم</a></div></aside>
 
 <div class="modal" id="viewModal"><div class="modal-card"><div class="drawer-head"><h2>تفاصيل المنتج</h2><button class="close" onclick="closeView()" aria-label="إغلاق">✕</button></div><div id="viewBody"></div></div></div>
 
@@ -92,5 +100,6 @@
 <div class="toast" id="toast"></div>
 <script src="products.js"></script>
 <script src="app.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
