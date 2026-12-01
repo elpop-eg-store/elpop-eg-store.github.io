@@ -33,7 +33,7 @@
     sb.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
     var mid = scrollY + innerHeight * 0.45, act = 0;
     secs.forEach(function (s) { var e = $(s[0]); if (e && e.getBoundingClientRect().top + scrollY <= mid) act = s[1]; });
-    setActive(act);
+    if (!window.__pages) setActive(act);
     var hero = $(".hero-bg, .hero img"); if (hero && !RM && scrollY < innerHeight) hero.style.transform = "translateY(" + scrollY * 0.18 + "px) scale(1.06)";
   }
   addEventListener("scroll", function () { requestAnimationFrame(onScroll); }, { passive: true }); onScroll();
