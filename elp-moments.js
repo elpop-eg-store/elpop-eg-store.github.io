@@ -310,7 +310,7 @@ if(window.__ELP_MOTION)return;window.__ELP_MOTION=1;
 var CSS=[
 '@keyframes elpShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}60%{transform:translateX(3px)}}',
 '@keyframes elpPop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}',
-'.elp-fly{position:fixed;z-index:9999;border-radius:12px;object-fit:cover;pointer-events:none;transition:transform .62s cubic-bezier(.5,-0.1,.6,1),opacity .62s ease-in;will-change:transform,opacity}',
+'.elp-fly{position:fixed;z-index:2147482000;border-radius:12px;object-fit:cover;pointer-events:none;transition:transform .62s cubic-bezier(.5,-0.1,.6,1),opacity .62s ease-in;will-change:transform,opacity}',
 '.elp-shake{animation:elpShake .32s ease-in-out}',
 '.elp-pop{animation:elpPop .34s cubic-bezier(.2,.8,.2,1)}',
 '.elp-card{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s}',
