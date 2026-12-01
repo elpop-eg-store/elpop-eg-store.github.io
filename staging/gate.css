@@ -1,0 +1,14 @@
+.gate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:22px;background:radial-gradient(1200px 600px at 70% -10%,#1d2a14 0,#0b0f0c 60%);overflow:auto}
+.gate .card{width:min(420px,100%);text-align:center;animation:gIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes gIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.gate .lg{font-weight:900;font-size:44px;letter-spacing:1px;margin:0 0 6px}.gate .lg span{color:var(--lime,#c8ff3d)}
+.gate h2{font-size:22px;margin:18px 0 8px}
+.gate p{color:#aab5ab;font-size:14px;line-height:1.8;margin:0 0 20px}
+.gate .gbtn{display:flex;justify-content:center;min-height:44px;margin:0 0 14px}
+.gate .guest{background:none;border:1px solid #ffffff2a;color:#e8efe9;border-radius:99px;padding:12px 22px;font-size:14px;font-family:inherit;cursor:pointer;width:100%}
+.gate .fine{font-size:11px;color:#8e998f;margin-top:16px;line-height:1.7}
+.gate .pv{font-size:12px;color:#ffd27a;border:1px dashed #ffd27a66;border-radius:12px;padding:10px;margin:0 0 14px}
+.gate.out{opacity:0;transition:opacity .35s;pointer-events:none}
+.gusr{font-size:13px;color:#cfd6d0;padding:12px 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gusr img{width:30px;height:30px;border-radius:50%}
+.gusr button{background:none;border:0;color:#ff8293;font-size:12px;font-family:inherit;cursor:pointer}
