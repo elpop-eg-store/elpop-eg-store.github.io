@@ -19,3 +19,7 @@ html[data-theme=light] .trust *,html[data-theme=light] .features *,html[data-the
 .pick{margin:10px 0}.pick span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 .pick button{border:1px solid var(--line);background:var(--panel);color:var(--white);padding:7px 14px;border-radius:999px;margin:0 0 6px 6px;font:inherit;cursor:pointer}
 .pick button.on{background:var(--green);color:#0b0f0b;border-color:var(--green)}
+/* 360 view: show the whole picture, no crop */
+#viewModal .stage3 .fr,.stage3 .fr{inset:0;margin:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;border-radius:0}
+.stage3{background:#0f1411}
+.t360 img{object-fit:contain;background:#0f1411}
