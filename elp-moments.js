@@ -245,3 +245,48 @@ setTimeout(pass,800);setTimeout(pass,2000);setTimeout(pass,4000);
 new MutationObserver(function(){pass();}).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(pass,1500);
 })();
+/* ELPOP design refresh: layered dark-aware surfaces, consistent product cards, brand band. */
+(function(){
+if(window.__ELP_DESIGN)return;window.__ELP_DESIGN=1;
+var CSS=[
+'.elp-card{position:relative;border-radius:18px!important;overflow:hidden;border:1px solid rgba(10,10,10,.09)!important;background:#fff!important;transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s;will-change:transform}',
+'.elp-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(10,10,10,.45);border-color:rgba(255,46,0,.45)!important}',
+'.elp-card img{aspect-ratio:4/5;object-fit:cover;width:100%;display:block}',
+'html.elp-dark .elp-card{background:#111!important;border-color:rgba(255,255,255,.10)!important}',
+'html.elp-dark .elp-card:hover{border-color:rgba(255,46,0,.6)!important;box-shadow:0 18px 40px -22px rgba(0,0,0,.9)}',
+'#elp-promo{margin:34px 16px 8px;border-radius:24px;padding:30px 24px;background:radial-gradient(circle at 12% 0%,#3a0d05 0,#0a0a0a 62%);color:#fff;display:flex;flex-direction:column;gap:14px;align-items:flex-start;overflow:hidden;position:relative}',
+'#elp-promo:after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ff2e0055,transparent 70%)}',
+'#elp-promo .eb{font-size:11px;letter-spacing:2.5px;font-weight:900;color:#ff6a45}',
+'#elp-promo h3{margin:0;font-size:26px;line-height:1.3;font-weight:900}',
+'#elp-promo p{margin:0;font-size:13px;line-height:1.9;color:#cfcac7;max-width:420px}',
+'#elp-promo a{margin-top:4px;display:inline-flex;align-items:center;gap:8px;background:#FF2E00;color:#fff;font-weight:900;font-size:13px;padding:12px 22px;border-radius:999px;text-decoration:none;box-shadow:0 12px 28px -14px #ff2e00}',
+'#elp-promo a:active{transform:scale(.97)}',
+'.min-h-0.bg-white{background:#F6F5F2!important}',
+'.elp-price{color:#FF2E00!important;font-weight:900!important;letter-spacing:-.2px}',
+'html.elp-dark .elp-price{color:#FF5A36!important}'
+].join('\n');
+function style(){if(document.getElementById('elp-design'))return;var s=document.createElement('style');s.id='elp-design';s.textContent=CSS;document.head.appendChild(s)}
+function tag(){
+ var imgs=document.querySelectorAll('main img'),i,el,card;
+ for(i=0;i<imgs.length;i++){el=imgs[i];card=el.parentElement;
+  for(var k=0;k<4&&card;k++){var t=card.innerText||'';if(t.indexOf('ج.م')>-1&&card.querySelectorAll('img').length===1&&card.children.length>1)break;card=card.parentElement;}
+  if(card&&card!==document.body&&!card.classList.contains('elp-card'))card.classList.add('elp-card');}
+}
+function price(){
+ var cards=document.querySelectorAll('.elp-card'),i,j,els;
+ for(i=0;i<cards.length;i++){els=cards[i].querySelectorAll('span,div,p,b,strong');
+  for(j=0;j<els.length;j++){if(els[j].children.length)continue;
+   if(/^[\d\u0660-\u0669,\u066c.]+\s*\u062c\.?\u0645$/.test((els[j].textContent||'').trim())){els[j].classList.add('elp-price');break;}}}
+}
+function promo(){
+ if(document.getElementById('elp-promo'))return;
+ var f=document.querySelector('footer');if(!f)return;
+ var d=document.createElement('section');d.id='elp-promo';d.setAttribute('dir','rtl');
+ d.innerHTML='<div class="eb">ELPOP / WEAR YOUR STYLE</div><h3>خليك مختلف مع ELPOP</h3><p>قطع ستريت وير بقصات أوفرسايز وخامات ثقيلة، وطلب سهل مع الدفع عند الاستلام في كل محافظات مصر.</p><a href="#products">تسوق المجموعة</a>';
+ f.parentNode.insertBefore(d,f);
+}
+function pass(){style();tag();price();promo()}
+pass();setTimeout(pass,900);setTimeout(pass,2200);
+new MutationObserver(pass).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(pass,1800);
+})();
