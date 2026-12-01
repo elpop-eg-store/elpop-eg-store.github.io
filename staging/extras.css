@@ -78,3 +78,13 @@ body{padding-bottom:104px}
 .shadow3{position:absolute;bottom:8%;width:50%;height:22px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.6),transparent 70%);filter:blur(6px)}
 .note3{position:absolute;left:10px;right:10px;bottom:8px;text-align:center;font-size:11px;color:#c3cdc4;background:rgba(0,0,0,.45);padding:5px 8px;border-radius:12px}
 .back3{position:absolute;top:10px;right:10px;z-index:5;border:0;border-radius:14px;padding:7px 12px;font-family:inherit;font-weight:800;font-size:12px;background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+
+/* ---- hero video + 360 view ---- */
+.hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:0}
+.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,8,6,.62) 0%,rgba(5,8,6,.3) 55%,rgba(5,8,6,.05) 100%)}
+.hero-content{z-index:2!important}.hero-tag{z-index:3!important}
+.hero-credit{position:absolute;z-index:3;right:12px;top:10px;font-size:10px;color:#cfd6d0;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:4px 9px;border-radius:10px;text-decoration:none}
+.stage3 .fr{position:absolute;inset:0 0 15% 0;margin:auto;height:80%;width:auto;aspect-ratio:4/5;object-fit:contain;pointer-events:none;border-radius:14px}
+.hint3{position:absolute;top:12px;left:12px;padding:6px 12px;border-radius:14px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:floaty 2s ease-in-out infinite}
+
+.hero h1,.hero p,.hero .eyebrow{text-shadow:0 2px 18px rgba(0,0,0,.65)}
