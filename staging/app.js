@@ -49,7 +49,7 @@
           '<button class="quick" onclick="openView(\'' + p.id + '\')">نظرة سريعة</button></div>' +
         '<div class="product-info"><h3>' + esc(p.name) + '</h3>' +
           '<div class="product-meta"><span class="price">' + money(p.price) + '</span><span class="catpill">' + esc(p.cat) + '</span></div>' +
-          '<button class="add" onclick="addToCart(\'' + p.id + '\')">أضف للسلة</button></div>' +
+          (p.stock === 0 ? '<button class="add" disabled style="opacity:.45;cursor:not-allowed">نفدت الكمية</button></div>' : '<button class="add" onclick="addToCart(\'' + p.id + '\')">أضف للسلة</button></div>') +
         '</article>';
     }).join("");
   };
@@ -57,7 +57,7 @@
   window.setCategory = function (c) { document.getElementById("categoryFilter").value = c || ""; favOnly = false; renderProducts(); };
   window.resetFilters = function () { document.getElementById("search").value = ""; document.getElementById("categoryFilter").value = ""; document.getElementById("sortFilter").value = "featured"; favOnly = false; renderProducts(); };
   window.showFavorites = function () { favOnly = !favOnly; document.getElementById("shop").scrollIntoView({ behavior: "smooth" }); renderProducts(); showToast(favOnly ? "بتعرض المفضلة بس" : "رجعت لكل المنتجات"); };
-  window.toggleFav = function (id) { var i = favs.indexOf(String(id)); if (i > -1) favs.splice(i, 1); else favs.push(String(id)); write(LS.fav, favs); renderProducts(); };
+  window.toggleFav = function (id) { var i = favs.indexOf(String(id)); if (i > -1) favs.splice(i, 1); else favs.push(String(id)); write(LS.fav, favs); renderProducts(); if (favCb) favCb(favs.slice()); };
 
   /* ---------- drawers ---------- */
   window.openCart = function () { paintCart(); document.getElementById("overlay").classList.add("open"); document.getElementById("cartDrawer").classList.add("open"); document.body.style.overflow = "hidden"; };
@@ -100,6 +100,7 @@
   }
   window.addToCart = function (id) {
     var p = byId(id); if (!p) return;
+    if (p.stock === 0) { showToast("نفدت الكمية حاليًا"); return; }
     var line = cart.filter(function (l) { return String(l.id) === String(id); })[0];
     if (line) line.qty += 1; else cart.push({ id: String(id), qty: 1 });
     write(LS.cart, cart); paintCount(); paintCart(); showToast("تمت الإضافة: " + p.name);
@@ -147,29 +148,56 @@
       total: cartTotal(), payment: payment,
       customer: { name: name, phone: phone, gov: gov, city: city, addr: addr, note: note }, status: "جديد"
     };
-    var orders = read(LS.orders, []); orders.unshift(order); write(LS.orders, orders);
-    write(LS.last, { name: name, phone: phone, gov: gov, city: city, addr: addr });
-    var lines = ["طلب جديد من ELPOP — رقم " + order.id, ""];
-    order.items.forEach(function (it) { lines.push("• " + it.name + " × " + it.qty + " = " + money(it.price * it.qty)); });
-    lines.push("", "الإجمالي: " + money(order.total), "طريقة الدفع: " + payment, "");
-    lines.push("الاسم: " + name, "الموبايل: " + phone, "المحافظة: " + gov + " — " + city, "العنوان: " + addr);
-    if (note) lines.push("ملاحظات: " + note);
-    var text = lines.join("\n");
-    document.getElementById("doneId").textContent = order.id;
-    document.getElementById("doneSummary").innerHTML =
-      '<div class="sumline"><span>الإجمالي</span><b>' + money(order.total) + '</b></div>' +
-      '<div class="sumline"><span>الدفع</span><b>' + esc(payment) + '</b></div>' +
-      '<div class="sumline"><span>التوصيل</span><b>' + esc(gov + " — " + city) + '</b></div>';
-    document.getElementById("doneWa").href = waUrl(text);
-    cart = []; write(LS.cart, cart); paintCount(); paintCart(); renderProducts();
-    closeCheckout();
-    document.getElementById("doneModal").classList.add("open");
-    setTimeout(function () { window.open(waUrl(text), "_blank"); }, 400);
+    var submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute("data-label", submitBtn.textContent); submitBtn.textContent = "جاري تسجيل الطلب..."; }
+    function resetBtn() { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitBtn.getAttribute("data-label"); } }
+    function finishOrder() {
+      var orders = read(LS.orders, []); orders.unshift(order); write(LS.orders, orders);
+      write(LS.last, { name: name, phone: phone, gov: gov, city: city, addr: addr });
+      var lines = ["طلب جديد من ELPOP — رقم " + order.id, ""];
+      order.items.forEach(function (it) { lines.push("• " + it.name + " × " + it.qty + " = " + money(it.price * it.qty)); });
+      lines.push("", "الإجمالي: " + money(order.total), "طريقة الدفع: " + payment, "");
+      lines.push("الاسم: " + name, "الموبايل: " + phone, "المحافظة: " + gov + " — " + city, "العنوان: " + addr);
+      if (note) lines.push("ملاحظات: " + note);
+      var text = lines.join("\n");
+      document.getElementById("doneId").textContent = order.id;
+      document.getElementById("doneSummary").innerHTML =
+        '<div class="sumline"><span>الحالة</span><b>' + (order.db ? "مسجل في النظام" : "مسجل — هيتأكد على واتساب") + '</b></div>' +
+        '<div class="sumline"><span>الإجمالي</span><b>' + money(order.total) + '</b></div>' +
+        '<div class="sumline"><span>الدفع</span><b>' + esc(payment) + '</b></div>' +
+        '<div class="sumline"><span>التوصيل</span><b>' + esc(gov + " — " + city) + '</b></div>';
+      document.getElementById("doneWa").href = waUrl(text);
+      cart = []; write(LS.cart, cart); paintCount(); paintCart(); renderProducts();
+      closeCheckout();
+      document.getElementById("doneModal").classList.add("open");
+      setTimeout(function () { window.open(waUrl(text), "_blank"); }, 400);
+      resetBtn();
+    }
+    if (window.ELPOP_BACKEND && window.ELPOP_BACKEND.placeOrder) {
+      window.ELPOP_BACKEND.placeOrder({ name: name, phone: phone, gov: gov, city: city, addr: addr, note: note, payment: payment, items: order.items }).then(function (res) {
+        if (res && res.ok) { order.id = res.order_no; order.db = true; order.total = res.total; finishOrder(); }
+        else if (res && res.error && res.error.indexOf("out_of_stock:") === 0) {
+          err.textContent = "نفدت الكمية من: " + res.error.slice(13) + ". عدّل السلة وحاول تاني.";
+          err.style.display = "block";
+          resetBtn();
+        } else { order.db = false; finishOrder(); }
+      });
+    } else finishOrder();
   });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { closeDrawers(); closeView(); closeCheckout(); closeDone(); }
   });
+
+  var favCb = null;
+  window.__elpop = {
+    byId: byId,
+    getFavs: function () { return favs.slice(); },
+    setFavs: function (f) { favs = f.map(String); write(LS.fav, favs); renderProducts(); },
+    onFavChange: function (cb) { favCb = cb; },
+    setProducts: function (list) { products = list; write(LS.products, list); renderProducts(); paintCart(); },
+    getProducts: function () { return products.slice(); }
+  };
 
   function boot() {
     paintCount(); paintCart(); renderProducts();
