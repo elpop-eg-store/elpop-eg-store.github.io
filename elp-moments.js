@@ -221,7 +221,15 @@ function swap(){
  while(n=w.nextNode()){t=n.nodeValue;if(!t||t.length<6)continue;
   for(k in MAP){if(t.indexOf(k)>-1){n.nodeValue=t.split(k).join(MAP[k]);}}}
 }
+var GW=/\s*[\d\u0660-\u0669]+\s*(?:\u062c\u0631\u0627\u0645|gsm)/gi;
+function grams(){
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,p2,v,x;
+ while(n=w.nextNode()){p2=n.parentElement;if(p2&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p2.tagName))continue;
+  v=n.nodeValue;if(!v||!/\u062c\u0631\u0627\u0645|gsm/i.test(v))continue;
+  GW.lastIndex=0;x=v.replace(GW,'');if(x!==v)n.nodeValue=x;}
+}
 function pass(){
+ grams();
  var h=document.querySelector('header');
  if(h&&!document.getElementById('elp-demo-note')){try{h.insertAdjacentElement('afterend',bar());}catch(e){}}
  swap();
