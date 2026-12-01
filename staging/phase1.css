@@ -1,0 +1,8 @@
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--white);padding:9px 16px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.cats button.on{background:var(--green);color:#0b0f0b;border-color:var(--green);font-weight:700}
+.themebtn{border:1px solid var(--line);background:var(--panel);color:var(--white);width:40px;height:40px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+html[data-theme=light]{--bg:#f5f6f2;--panel:#ffffff;--panel2:#eceee8;--line:rgba(0,0,0,.14);--muted:#5a615c;--white:#101410;--green:#5f9e00;--green2:#3f7000;--shadow:0 18px 50px rgba(0,0,0,.12)}
+html[data-theme=light] body{background:var(--bg);color:var(--white)}
+html[data-theme=light] header{background:rgba(245,246,242,.92)}
