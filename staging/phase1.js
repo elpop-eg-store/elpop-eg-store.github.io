@@ -18,8 +18,8 @@
       d.innerHTML=C.map(function(c,i){return '<button type="button" data-c="'+c[0]+'" class="'+(i?"":"on")+'">'+c[1]+'</button>';}).join("");
       d.onclick=function(e){var t=e.target.closest("button");if(!t)return;
         [].forEach.call(d.children,function(x){x.classList.toggle("on",x===t);});
-        if(window.setCategory)window.setCategory(t.getAttribute("data-c"));
-        if(t.getAttribute("data-c")==="أطفال"){var p=document.getElementById("products");if(p&&p.querySelector(".empty"))p.querySelector(".empty").textContent="مفيش منتجات أطفال لسه. هنضيفها لما تتجهز.";}
+        var cv=t.getAttribute("data-c");if(window.setCategory)window.setCategory(cv==="أطفال"?"":cv);
+        if(cv==="أطفال"){var p=document.getElementById("products");if(p)p.innerHTML='<div class="empty" style="grid-column:1/-1">مفيش منتجات أطفال لسه. هنضيفها لما تتجهز.</div>';}
       };
       box.parentNode.insertBefore(d,box);
     }
