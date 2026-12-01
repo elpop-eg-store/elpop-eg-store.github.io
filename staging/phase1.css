@@ -9,3 +9,13 @@ html[data-theme=light] header{background:rgba(245,246,242,.92)}
 html[data-theme=light] .filter,html[data-theme=light] .search input,html[data-theme=light] select,html[data-theme=light] input{color:#101410;background:#fff}
 html[data-theme=light] .filter option{color:#101410;background:#fff}
 html[data-theme=light] .trust *,html[data-theme=light] .features *,html[data-theme=light] .perks *{color:#33392f}
+.pr{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.pr input{width:96px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--white);font:inherit}
+.navlinks .mm{position:relative;display:inline-block}
+.mega{display:none;position:absolute;top:100%;right:0;min-width:300px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);z-index:60}
+.navlinks .mm:hover .mega,.navlinks .mm:focus-within .mega{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mega b{display:block;margin-bottom:6px;font-size:14px}
+.mega a{display:block;padding:4px 0;font-size:13px;color:var(--muted);cursor:pointer}
+.pick{margin:10px 0}.pick span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.pick button{border:1px solid var(--line);background:var(--panel);color:var(--white);padding:7px 14px;border-radius:999px;margin:0 0 6px 6px;font:inherit;cursor:pointer}
+.pick button.on{background:var(--green);color:#0b0f0b;border-color:var(--green)}
