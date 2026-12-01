@@ -269,10 +269,19 @@ var CSS=[
 ].join('\n');
 function style(){if(document.getElementById('elp-design'))return;var s=document.createElement('style');s.id='elp-design';s.textContent=CSS;document.head.appendChild(s)}
 function tag(){
- var imgs=document.querySelectorAll('main img'),i,el,card;
- for(i=0;i<imgs.length;i++){el=imgs[i];card=el.parentElement;
-  for(var k=0;k<4&&card;k++){var t=card.innerText||'';if(t.indexOf('ج.م')>-1&&card.querySelectorAll('img').length===1&&card.children.length>1)break;card=card.parentElement;}
-  if(card&&card!==document.body&&!card.classList.contains('elp-card'))card.classList.add('elp-card');}
+ var imgs=document.querySelectorAll('main img'),i,el,card,k,t,ok,w;
+ var all=document.querySelectorAll('.elp-card');
+ for(i=0;i<all.length;i++)all[i].classList.remove('elp-card');
+ for(i=0;i<imgs.length;i++){
+  el=imgs[i];card=el.parentElement;ok=null;
+  for(k=0;k<4&&card;k++){
+   t=card.innerText||'';
+   w=card.getBoundingClientRect().width;
+   if(t.indexOf('\u062c.\u0645')>-1&&t.length<140&&card.querySelectorAll('img').length===1&&!card.querySelector('h2')&&w>0&&w<620){ok=card;break;}
+   card=card.parentElement;
+  }
+  if(ok&&ok!==document.body&&ok!==document.documentElement)ok.classList.add('elp-card');
+ }
 }
 function price(){
  var cards=document.querySelectorAll('.elp-card'),i,j,els;
