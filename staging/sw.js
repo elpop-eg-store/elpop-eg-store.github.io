@@ -1,6 +1,6 @@
 /* ELPOP service worker: caches only ELPOP's own shell files. Everything else passes through. */
 var V = "elpop-v2-1";
-var FILES = ["index.html", "styles.css", "app.js", "products.js", "extras.css", "extras.js", "reel.mp4", "reel-poster.jpg", "icons/icon-192.png", "icons/icon-512.png"];
+var FILES = ["index.html", "styles.css", "app.js", "products.js", "extras.css", "extras.js"];
 var base = self.registration.scope;
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return Promise.all(FILES.map(function (f) { return c.add(base + f).catch(function () {}); })); }).then(function () { return self.skipWaiting(); }));
