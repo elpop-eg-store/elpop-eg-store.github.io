@@ -161,59 +161,46 @@
     var f = $("ordFilter").value;
     var list = ordersCache.filter(function (o) {
       return (!f || o.status === f) &&
-        (!q || (o.order_no || "").indexOf(q.toUpperCase()) > -1 || (o.customer_name || "").indexOf(q) > -1 || (o.phone || "").indexOf(q) > -1);
+        (!q || (o.order_no || "").toUpperCase().indexOf(q.toUpperCase()) > -1 || (o.customer_name || "").indexOf(q) > -1 || (o.phone || "").indexOf(q) > -1);
     });
+    var st = $("ordStats");
+    if (st) st.textContent = "عدد الطلبات: " + list.length + " — القيمة: " + money(list.reduce(function (s, o) { return s + Number(o.total || 0); }, 0));
     if (!list.length) { $("ordList").innerHTML = '<div class="adm-empty">مفيش طلبات مطابقة.</div>'; return; }
-    $("ordList").innerHTML = list.map(function (o, i) {
-      return '<div class="adm-row" data-i="' + ordersCache.indexOf(o) + '">' +
-        "<div><b dir=ltr>" + esc(o.order_no || o.id) + "</b> <span class='adm-muted'>" + fmtDate(o.created_at) + "</span>" +
-        "<div class='adm-muted'>" + esc(o.customer_name || "—") + " — " + esc(o.phone || "") + " — " + esc(o.governorate || "") + "</div></div>" +
-        "<div style='text-align:left'><b>" + money(o.total) + "</b><br><span class='adm-badge st-" + esc(o.status) + "'>" + esc(stAr(o.status)) + "</span></div></div>";
+    $("ordList").innerHTML = list.map(function (o) {
+      var i = ordersCache.indexOf(o);
+      var items = (o.items || []).map(function (it) { return esc(it.name) + (it.size ? " (" + esc(it.size) + ")" : "") + " × " + it.qty; }).join(" — ");
+      return '<div class="adm-row" style="display:block">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b dir=ltr>' + esc(o.order_no || o.id) + "</b>" +
+        '<span class="adm-badge st-' + esc(o.status) + '">' + esc(stAr(o.status)) + "</span><b>" + money(o.total) + "</b></div>" +
+        "<div class='adm-muted'>" + fmtDate(o.created_at) + " — " + esc(o.payment_method || "الدفع عند الاستلام") + "</div>" +
+        "<div style='margin-top:4px'><b>" + esc(o.customer_name || "—") + "</b> · <b dir=ltr>" + esc(o.phone || "") + "</b></div>" +
+        "<div class='adm-muted'>" + esc([o.governorate, o.city].filter(Boolean).join(" — ")) + "</div>" +
+        "<div class='adm-muted'>" + esc(o.address || "") + "</div>" +
+        (o.note ? "<div class='adm-muted'>ملاحظات: " + esc(o.note) + "</div>" : "") +
+        "<div style='margin-top:6px;font-size:12px'>" + items + "</div>" +
+        '<div class="adm-actions"><select class="ordSt" data-i="' + i + '">' +
+        STATUS.map(function (x) { return "<option" + (x === o.status ? " selected" : "") + ">" + x + "</option>"; }).join("") +
+        '</select>' +
+        '<button class="adm-btn ghost" data-p="' + i + '">اطبع الإيصال</button>' +
+        (o.phone ? '<a class="adm-btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/2' + String(o.phone).replace(/\D/g, "").slice(1) + '">واتساب العميل</a>' : "") +
+        "</div></div>";
     }).join("");
-    Array.prototype.forEach.call($("ordList").querySelectorAll(".adm-row"), function (el) {
-      el.onclick = function () { orderDetail(ordersCache[Number(el.getAttribute("data-i"))]); };
+    Array.prototype.forEach.call($("ordList").querySelectorAll(".ordSt"), function (sel) {
+      sel.onchange = function () {
+        var o = ordersCache[Number(sel.getAttribute("data-i"))];
+        var ns = sel.value;
+        if (!o || ns === o.status) return;
+        sel.disabled = true;
+        sb.rpc("set_order_status", { p_id: o.id, p_status: ns }).then(function (r) {
+          sel.disabled = false;
+          if (r.error) { sel.value = o.status; toast("معتمدش التغيير: " + (r.error.message || "")); return; }
+          o.status = ns; toast("اتحفظت الحالة: " + stAr(ns)); paintOrders(); updateBadge();
+        });
+      };
     });
-  }
-  function orderDetail(o) {
-    var d = $("ordDetail");
-    d.hidden = false;
-    var items = (o.items || []).map(function (it) {
-      return "<tr><td>" + esc(it.name) + (it.size ? " — " + esc(it.size) : "") + "</td><td>" + it.qty + "</td><td>" + money(it.price) + "</td><td>" + money(it.price * it.qty) + "</td></tr>";
-    }).join("");
-    var hist = (o.history || []).map(function (h) { return "<li>" + esc(stAr(h.status)) + "<small>" + fmtDate(h.at) + "</small></li>"; }).join("");
-    d.innerHTML =
-      "<h3>طلب <b dir=ltr>" + esc(o.order_no || o.id) + "</b></h3>" +
-      '<div class="adm-kv"><span>الحالة</span><span class="adm-badge st-' + esc(o.status) + '">' + esc(stAr(o.status)) + "</span></div>" +
-      '<div class="adm-kv"><span>التاريخ</span><b>' + fmtDate(o.created_at) + "</b></div>" +
-      '<div class="adm-kv"><span>العميل</span><b>' + esc(o.customer_name || "—") + "</b></div>" +
-      '<div class="adm-kv"><span>الموبايل</span><b dir=ltr>' + esc(o.phone || "—") + "</b></div>" +
-      '<div class="adm-kv"><span>العنوان</span><b>' + esc([o.governorate, o.city, o.address].filter(Boolean).join(" — ")) + "</b></div>" +
-      (o.note ? '<div class="adm-kv"><span>ملاحظات</span><b>' + esc(o.note) + "</b></div>" : "") +
-      '<div class="adm-kv"><span>الدفع</span><b>' + esc(o.payment_method || "الدفع عند الاستلام") + "</b></div>" +
-      '<table class="adm-items"><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>' + items +
-      "<tr><td colspan=3><b>الإجمالي</b></td><td><b>" + money(o.total) + "</b></td></tr></table>" +
-      (hist ? "<h3>سجل الحالة</h3><ul class='adm-timeline'>" + hist + "</ul>" : "") +
-      '<div class="adm-actions"><select id="ordNewStatus">' +
-      STATUS.map(function (s) { return "<option" + (s === o.status ? " selected" : "") + ">" + s + "</option>"; }).join("") +
-      '</select><button class="adm-btn" id="ordSave">حفظ الحالة</button>' +
-      '<button class="adm-btn ghost" id="ordPrint">اطبع الإيصال</button>' +
-      (o.phone ? '<a class="adm-btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/2' + encodeURIComponent(String(o.phone).replace(/\D/g, "").slice(1)) + ">راسل العميل واتساب</a>" : "") +
-      '<button class="adm-btn ghost" id="ordClose">إغلاق</button></div>';
-    d.scrollIntoView({ behavior: "smooth" });
-    $("ordClose").onclick = function () { d.hidden = true; };
-    $("ordPrint").onclick = function () { printOrder(o); };
-    $("ordSave").onclick = function () {
-      var ns = $("ordNewStatus").value;
-      if (ns === o.status) { d.hidden = true; return; }
-      var btn = $("ordSave"); btn.disabled = true; btn.innerHTML = '<span class="adm-spin"></span>';
-      sb.rpc("set_order_status", { p_id: o.id, p_status: ns }).then(function (r) {
-        btn.disabled = false; btn.textContent = "حفظ الحالة";
-        if (r.error) { toast("معتمدش التغيير: " + (r.error.message || "")); return; }
-        toast("اتحفظت الحالة: " + stAr(ns));
-        d.hidden = true;
-        loadOrders();
-      });
-    };
+    Array.prototype.forEach.call($("ordList").querySelectorAll("[data-p]"), function (b) {
+      b.onclick = function () { printOrder(ordersCache[Number(b.getAttribute("data-p"))]); };
+    });
   }
   function printOrder(o) {
     var p = document.createElement("div"); p.id = "admPrint";
