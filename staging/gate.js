@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* Put the Google OAuth Web Client ID between the quotes, e.g. "1234-abc.apps.googleusercontent.com" */
-  var CLIENT_ID = "";
+  var CLIENT_ID = "357084814108-mekn62cgsuo7tbrc2q43s2p6l4p1sahc.apps.googleusercontent.com";
   var preview = /[?&]gate=preview/.test(location.search);
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   function user() { try { return JSON.parse(ls.get("elpop_user") || "null"); } catch (e) { return null; } }
