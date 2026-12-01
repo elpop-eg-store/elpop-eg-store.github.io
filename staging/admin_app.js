@@ -3,7 +3,7 @@
   "use strict";
   var SUPA_URL = "https://levsecagiagpkwwctjcy.supabase.co";
   var SUPA_KEY = "sb_publishable_qMf-TT-B75obh-CsoBnsGA_iwKkGA9U";
-  var sb = null, user = null, role = null, ordersCache = [];
+  var sb = null, user = null, role = null, username = null, ordersCache = [];
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
@@ -34,9 +34,16 @@
   function showLogin() { $("admLogin").hidden = false; $("admApp").hidden = true; }
   function showApp() { $("admLogin").hidden = true; $("admApp").hidden = false; }
 
+  function isRecovery() { return /type=recovery/.test(location.hash || ""); }
+  function showReset() { $("admLogin").hidden = true; $("admApp").hidden = true; $("admReset").hidden = false; }
+
   function checkSession() {
     return load().then(function (ok) {
       if (!ok) { showLogin(); return; }
+      try {
+        sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") showReset(); });
+      } catch (e) {}
+      if (isRecovery()) { showReset(); return; }
       return sb.auth.getSession().then(function (r) {
         var sess = r.data && r.data.session;
         if (!sess) { showLogin(); return; }
@@ -54,27 +61,59 @@
     });
   }
   function loadRole() {
-    return sb.from("admins").select("email,role").eq("email", (user.email || "").toLowerCase()).maybeSingle().then(function (r) {
+    return sb.from("admins").select("email,role,username").eq("email", (user.email || "").toLowerCase()).maybeSingle().then(function (r) {
       if (r.error || !r.data) { role = null; return false; }
       role = r.data.role;
+      username = r.data.username || null;
       return true;
     }).catch(function () { role = null; return false; });
   }
 
+  function resolveEmail(idf) {
+    if (idf.indexOf("@") > -1) return Promise.resolve(idf.toLowerCase());
+    return sb.rpc("admin_email_for_username", { u: idf }).then(function (r) {
+      return (r && r.data) ? String(r.data) : null;
+    }).catch(function () { return null; });
+  }
+
   $("admGo").onclick = function () {
-    var email = $("admEmail").value.trim(), pass = $("admPass").value, err = $("admErr");
+    var idf = $("admUser").value.trim(), pass = $("admPass").value, err = $("admErr");
     err.textContent = "";
-    if (!email || !pass) { err.textContent = "اكتب الإيميل وكلمة السر"; return; }
+    if (!idf || !pass) { err.textContent = "اكتب اسم المستخدم وكلمة السر"; return; }
     var btn = $("admGo"); btn.disabled = true; btn.innerHTML = '<span class="adm-spin"></span>';
     load().then(function (ok) {
       if (!ok) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
-      sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
-        if (r.error) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "الإيميل أو كلمة السر غلط"; return; }
-        user = r.data.user;
-        loadRole().then(function (isAdm) {
-          btn.disabled = false; btn.textContent = "دخول";
-          if (!isAdm) { sb.auth.signOut(); err.textContent = "الحساب ده مش من فريق الإدارة."; return; }
-          enterApp();
+      resolveEmail(idf).then(function (email) {
+        if (!email) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "اسم المستخدم أو كلمة السر غلط"; return; }
+        sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+          if (r.error) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "اسم المستخدم أو كلمة السر غلط"; return; }
+          user = r.data.user;
+          loadRole().then(function (isAdm) {
+            btn.disabled = false; btn.textContent = "دخول";
+            if (!isAdm) { sb.auth.signOut(); err.textContent = "الحساب ده مش من فريق الإدارة."; return; }
+            enterApp();
+          });
+        });
+      });
+    });
+  };
+
+  $("admResetGo").onclick = function () {
+    var p1 = $("admNewPass").value, p2 = $("admNewPass2").value, err = $("admResetErr");
+    err.textContent = "";
+    if (!p1 || p1.length < 6) { err.textContent = "كلمة السر لازم تكون ٦ حروف على الأقل"; return; }
+    if (p1 !== p2) { err.textContent = "كلمتا السر مش متطابقتين"; return; }
+    var btn = $("admResetGo"); btn.disabled = true; btn.innerHTML = '<span class="adm-spin"></span>';
+    load().then(function (ok) {
+      if (!ok) { btn.disabled = false; btn.textContent = "حفظ كلمة السر"; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
+      sb.auth.updateUser({ password: p1 }).then(function (r) {
+        if (r.error) { btn.disabled = false; btn.textContent = "حفظ كلمة السر"; err.textContent = "اللينك خلص صلاحيته، اطلب لينك جديد."; return; }
+        try { history.replaceState(null, "", location.pathname); } catch (e) {}
+        sb.auth.signOut().then(function () {
+          btn.disabled = false; btn.textContent = "حفظ كلمة السر";
+          $("admReset").hidden = true;
+          showLogin();
+          $("admErr").textContent = "اتغيرت كلمة السر ✓ سجل دخول بالجديدة";
         });
       });
     });
@@ -83,7 +122,7 @@
   $("admOut").onclick = function () { sb.auth.signOut().then(showLogin); };
 
   function enterApp() {
-    $("admWho").textContent = user.email;
+    $("admWho").textContent = username || user.email;
     $("admRole").textContent = role === "owner" ? "مالك" : "عضو فريق";
     $("tabBtnTeam").hidden = role !== "owner";
     showApp();
