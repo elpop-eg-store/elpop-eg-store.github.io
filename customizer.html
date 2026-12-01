@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ELPOP | تخصيص المتجر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="customizer.css"></head><body>
+<div id="lock"><form id="lockForm"><h1>EL<span>POP</span></h1><p>تخصيص المتجر - للأدمن فقط</p><input id="pw" type="password" placeholder="كلمة سر الأدمن" autocomplete="current-password" required><button class="primary">دخول</button><div id="lockErr"></div></form></div>
+<div id="app" hidden>
+<aside id="panel">
+ <header class="ph"><b>تخصيص المتجر</b><span id="saved">محفوظ تلقائياً</span></header>
+ <nav id="tabs"></nav>
+ <div id="body"></div>
+ <footer class="pf"><button id="bReset">إعادة ضبط</button><button id="bCss">تصدير CSS</button><button id="bJson">تصدير JSON</button><button id="bImp">استيراد JSON</button><input id="fImp" type="file" accept=".json,application/json" hidden></footer>
+ <p class="note">التغييرات بتتحفظ في متصفحك إنت بس. عشان تظهر للزباين: صدّر JSON وابعته ليّا وأنا أطبقه على الموقع.</p>
+</aside>
+<main id="stage"><div class="bar"><div class="dev"><button data-w="100%" class="on">كمبيوتر</button><button data-w="820px">تابلت</button><button data-w="390px">موبايل</button></div><a href="index.html" target="_blank">فتح المتجر</a></div><div class="fw"><iframe id="pv" src="index.html" title="معاينة"></iframe></div></main>
+</div>
+<script src="customizer.js"></script></body></html>
