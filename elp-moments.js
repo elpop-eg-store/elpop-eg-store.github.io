@@ -228,7 +228,13 @@ function grams(){
   v=n.nodeValue;if(!v||!/\u062c\u0631\u0627\u0645|gsm/i.test(v))continue;
   GW.lastIndex=0;x=v.replace(GW,'');if(x!==v)n.nodeValue=x;}
 }
+function ldclean(){
+ var all=document.querySelectorAll('script[type="application/ld+json"]'),i,t;
+ for(i=0;i<all.length;i++){t=all[i].textContent||'';
+  if(t.indexOf('ItemList')>-1||t.indexOf('"Product"')>-1){if(all[i].parentNode)all[i].parentNode.removeChild(all[i]);}}
+}
 function pass(){
+ ldclean();
  grams();
  var h=document.querySelector('header');
  if(h&&!document.getElementById('elp-demo-note')){try{h.insertAdjacentElement('afterend',bar());}catch(e){}}
