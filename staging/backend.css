@@ -1,0 +1,29 @@
+/* ELPOP backend UI — account, tracking, orders (Phase 2) */
+.bk-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line)}
+.bk-Pending{color:#ffd27a;border-color:#5a4a22;background:rgba(255,210,122,.08)}
+.bk-Confirmed{color:#8ecbff;border-color:#27455e;background:rgba(142,203,255,.08)}
+.bk-Shipped{color:#c9a8ff;border-color:#46345f;background:rgba(201,168,255,.08)}
+.bk-Delivered{color:#7fe3a8;border-color:#23573a;background:rgba(127,227,168,.08)}
+.bk-Cancelled{color:#ff8a94;border-color:#5e272c;background:rgba(255,138,148,.08)}
+.bk-tabs{display:flex;gap:8px;margin-bottom:14px}
+.bk-tabs button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+.bk-tabs button.on{color:var(--white);border-color:var(--green);background:rgba(127,227,168,.07)}
+.bk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.bk-row:last-child{border-bottom:0}
+.bk-muted{color:var(--muted);font-size:12px;line-height:1.9}
+.bk-timeline{margin:14px 0;padding:0;list-style:none}
+.bk-timeline li{position:relative;padding:6px 18px 6px 0;font-size:13px}
+.bk-timeline li:before{content:"";position:absolute;right:0;top:12px;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.bk-timeline li:not(:last-child):after{content:"";position:absolute;right:3px;top:22px;bottom:-6px;width:2px;background:var(--line)}
+.bk-timeline small{display:block;color:var(--muted);font-size:11px}
+.bk-order{cursor:pointer}
+.bk-order:hover{background:rgba(255,255,255,.02)}
+.bk-empty{padding:18px 0;text-align:center;color:var(--muted);font-size:13px}
+.bk-spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:bksp .7s linear infinite;vertical-align:-2px}
+@keyframes bksp{to{transform:rotate(360deg)}}
+#bkTrackModal .modal-card,#bkAcctModal .modal-card{max-width:520px}
+@media print{
+  body *{visibility:hidden}
+  #bkPrint,#bkPrint *{visibility:visible}
+  #bkPrint{position:fixed;inset:0;background:#fff;color:#000;padding:24px;overflow:auto}
+}
