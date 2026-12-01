@@ -98,7 +98,7 @@
     if (!ch.length || $("#reel")) return;
     var sec = document.createElement("section"); sec.id = "reel";
     sec.innerHTML = '<div class="wrap"><div class="section-head"><div><span class="eyebrow">فيديو تفاعلي</span><h2>شوف القطع بالحركة</h2></div></div></div>' +
-      '<div class="reelWrap"><div class="phone" id="phone"><video id="reelV" src="reel.mp4" poster="reel-poster.jpg" playsinline muted loop preload="metadata"></video><span class="tag">عرض تجريبي من صور المنتجات</span>' +
+      '<div class="reelWrap"><div class="phone" id="phone"><video id="reelV" src="/assets/28-reel.mp4" poster="/assets/30-reel-poster.jpg" playsinline muted loop preload="metadata"></video><span class="tag">عرض تجريبي من صور المنتجات</span>' +
       '<div class="play"><span>' + ico('<path d="M8 5v14l11-7z" fill="currentColor"/>') + '</span></div>' +
       '<div class="ctl"><button class="mute" id="reelMute" aria-label="الصوت">' + ico('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>') + '</button><div class="bar" id="reelBar"><i id="reelFill"></i></div></div></div>' +
       '<div class="chap"><h2>اضغط على أي قطعة</h2><p>الفيديو بيتنقل للقطعة اللي اخترتها. اضغط على الفيديو للتشغيل والإيقاف، واسحب الشريط للتقديم. الفيديو ده عرض تجريبي متعمل من صور الكتالوج التجريبي، مش تصوير حقيقي.</p>' +
@@ -155,7 +155,7 @@
     if (!force) { var last = +ls.get("elpop_ins_seen") || 0; if (ls.get("elpop_installed") || Date.now() - last < 7 * 864e5) return; }
     if (!sheet) {
       sheet = document.createElement("div"); sheet.className = "ins";
-      sheet.innerHTML = '<div class="sheet" role="dialog" aria-label="تثبيت ELPOP"><img class="ico" src="icons/icon-192.png" alt="ELPOP"><h3>ثبّت ELPOP على موبايلك</h3><p>افتح المتجر من أيقونة على الشاشة الرئيسية، زي أي تطبيق، وبسرعة أكبر.</p><div id="insSteps"></div><button class="go" id="insGo">تثبيت التطبيق</button><button class="later" id="insLater">مش دلوقتي</button></div>';
+      sheet.innerHTML = '<div class="sheet" role="dialog" aria-label="تثبيت ELPOP"><img class="ico" src="/assets/24-icon-192.png" alt="ELPOP"><h3>ثبّت ELPOP على موبايلك</h3><p>افتح المتجر من أيقونة على الشاشة الرئيسية، زي أي تطبيق، وبسرعة أكبر.</p><div id="insSteps"></div><button class="go" id="insGo">تثبيت التطبيق</button><button class="later" id="insLater">مش دلوقتي</button></div>';
       document.body.appendChild(sheet);
       sheet.addEventListener("click", function (e) { if (e.target === sheet) dismiss(); });
       $("#insLater").onclick = dismiss;
