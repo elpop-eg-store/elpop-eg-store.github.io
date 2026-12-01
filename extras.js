@@ -121,25 +121,28 @@
     reveal(sec);
   }
 
-  /* ---------- 3D view (CSS 3D from the product photo) ---------- */
+  /* ---------- 360 view: drag through multi-angle photos ---------- */
   var origOpen = window.openView;
   window.openView = function (id) {
     origOpen(id);
+    var V = window.ELPOP_VIEWS && window.ELPOP_VIEWS[String(id)];
     var info = $("#viewBody .viewInfo"), img = $("#viewBody .viewImg"); if (!info || !img) return;
-    var b = document.createElement("button"); b.className = "btn btn-glass v3btn"; b.textContent = "عرض ثلاثي الأبعاد (تجريبي)";
-    b.onclick = function () { open3D(img, $("img", img).getAttribute("src")); };
+    if (!V) { var n = document.createElement("p"); n.style.cssText = "font-size:12px;color:#8e998f;margin-top:8px"; n.textContent = "عرض الـ360 مش متاح للقطعة دي لسه."; info.appendChild(n); return; }
+    var b = document.createElement("button"); b.className = "btn btn-glass v3btn"; b.textContent = "عرض 360° من كل الزوايا (تجريبي)";
+    b.onclick = function () { open360(img, V); };
     info.appendChild(b);
   };
-  function open3D(box, src) {
-    var edges = ""; for (var i = -12; i <= 12; i += 3) edges += '<div class="e" style="transform:translateZ(' + i + 'px)"></div>';
-    box.innerHTML = '<div class="stage3" id="stage3"><div class="shadow3"></div><div class="slab" id="slab">' + edges + '<div class="b" style="background-image:url(' + src + ')"></div><div class="f" style="background-image:url(' + src + ')"></div><div class="gl"></div></div><button class="back3" id="back3">رجوع للصورة</button><div class="note3">اسحب بإصبعك لتدوير القطعة. عرض تجريبي من صورة واحدة، مش موديل 3D حقيقي.</div></div>';
-    var st = $("#stage3"), sl = $("#slab"), ry = -20, rx = 6, vy = RM ? 0 : 0.5, drag = false, lx = 0, ly = 0, raf;
-    function paint() { sl.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)"; }
-    function loop() { if (!drag) { ry += vy; vy *= 0.985; if (Math.abs(vy) < 0.15 && !RM) vy = vy < 0 ? -0.15 : 0.15; } paint(); raf = requestAnimationFrame(loop); }
-    st.addEventListener("pointerdown", function (e) { drag = true; lx = e.clientX; ly = e.clientY; st.setPointerCapture(e.pointerId); });
-    st.addEventListener("pointermove", function (e) { if (!drag) return; var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; ry += dx * 0.6; rx = Math.max(-35, Math.min(35, rx - dy * 0.4)); vy = dx * 0.4; });
+  function open360(box, V) {
+    var order = [[0, 0], [1, 0], [2, 0], [3, 0], [2, 1], [1, 1], [0, 1]], n = order.length, orig = box.innerHTML;
+    box.innerHTML = '<div class="stage3" id="stage3">' + order.map(function (o) { return '<img class="fr" draggable="false" src="' + V[o[0]] + '" style="' + (o[1] ? "transform:scaleX(-1);" : "") + 'opacity:0" alt="">'; }).join("") +
+      '<div class="hint3">اسحب يمين وشمال</div><button class="back3" id="back3">رجوع للصورة</button><div class="note3">عرض تجريبي: صور من 4 زوايا لقطعة مشابهة وزواياها المعكوسة، مش صور منتج ELPOP الحقيقي.</div></div>';
+    var st = $("#stage3"), fr = $$(".fr", st), ang = 0, vel = RM ? 0 : 0.35, drag = false, lx = 0, raf, auto = !RM;
+    function paint() { var p = ((ang % 360) + 360) % 360 / 360 * n, i = Math.floor(p), f = p - i; fr.forEach(function (e, k) { e.style.opacity = k === i % n ? 1 : (k === (i + 1) % n ? Math.max(0, Math.min(1, (f - 0.35) / 0.3)) : 0); }); }
+    function loop() { if (!drag) { ang += vel; vel += ((auto ? 0.35 : 0) - vel) * 0.03; } paint(); raf = requestAnimationFrame(loop); }
+    st.addEventListener("pointerdown", function (e) { drag = true; auto = false; lx = e.clientX; st.setPointerCapture(e.pointerId); var h = $(".hint3", st); if (h) h.remove(); });
+    st.addEventListener("pointermove", function (e) { if (!drag) return; var dx = e.clientX - lx; lx = e.clientX; ang -= dx * 0.7; vel = -dx * 0.5; });
     st.addEventListener("pointerup", function () { drag = false; }); st.addEventListener("pointercancel", function () { drag = false; });
-    $("#back3").onclick = function (e) { e.stopPropagation(); cancelAnimationFrame(raf); box.innerHTML = '<img src="' + src + '" alt="">'; };
+    $("#back3").onclick = function (e) { e.stopPropagation(); cancelAnimationFrame(raf); box.innerHTML = orig; };
     loop();
   }
 
@@ -176,6 +179,17 @@
 
   /* ---------- service worker ---------- */
   if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+
+  /* ---------- hero video (stock footage) ---------- */
+  var hs = $("#home");
+  if (hs && !$(".hero-vid")) {
+    var hv = document.createElement("video"); hv.className = "hero-vid"; hv.src = "/assets/1-hero.mp4"; hv.muted = true; hv.loop = true; hv.autoplay = true; hv.setAttribute("playsinline", ""); hv.setAttribute("muted", ""); hv.preload = "auto";
+    hs.insertBefore(hv, hs.firstChild);
+    var cr = document.createElement("a"); cr.className = "hero-credit"; cr.href = "https://www.pexels.com/video/fashionable-men-crossing-the-street-8126749/"; cr.target = "_blank"; cr.rel = "noopener"; cr.textContent = "فيديو ستايل شارع من Pexels (RDNE Stock project) • مش منتجات ELPOP";
+    hs.appendChild(cr);
+    var tryPlay = function () { hv.play().catch(function () {}); };
+    if (RM) hv.removeAttribute("autoplay"); else { tryPlay(); document.addEventListener("pointerdown", function once() { if (hv.paused) tryPlay(); document.removeEventListener("pointerdown", once); }); }
+  }
 
   /* ---------- init ---------- */
   buildReel(); reveal(document);
