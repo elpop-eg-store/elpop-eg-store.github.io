@@ -1,7 +1,7 @@
 /* ELPOP admin — client-side only. Password gate is a SHA-256 check. */
 (function () {
   "use strict";
-  var PASSWORD_SHA256 = "a99a53588dc0fb2215123ba7bd0e8d79b225301a53bb1192da642acb58e4b007";
+  var PASSWORD_SHA256 = "0ee482c845ec8209ab0d32f96e9d32762517970df4ea3791774ee4ccc5adfa1c";
   var LS = {
     products: "elpop_products_v1",
     orders: "elpop_orders_v1",
