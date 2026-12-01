@@ -358,3 +358,71 @@ document.addEventListener('click',function(e){
 },true);
 style();
 })();
+/* ELPOP reference effects: Hero card->product transition, circular theme reveal, Arabic eyebrows. */
+(function(){
+if(window.__ELP_FX2)return;window.__ELP_FX2=1;
+var de=document.documentElement;
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var CSS=[
+'.elp-hero-fly{position:fixed;object-fit:cover;z-index:99998;pointer-events:none;will-change:left,top,width,height;box-shadow:0 24px 60px -30px rgba(0,0,0,.55)}'
+].join('\n');
+function style(){if(document.getElementById('elp-fx2'))return;var s=document.createElement('style');s.id='elp-fx2';s.textContent=CSS;document.head.appendChild(s)}
+function heroFly(card,img){
+ var r=img.getBoundingClientRect();
+ if(r.width<120||r.height<120)return;
+ var c=document.createElement('img');
+ c.src=img.currentSrc||img.src;c.className='elp-hero-fly';c.alt='';
+ c.style.left=r.left+'px';c.style.top=r.top+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';
+ c.style.borderRadius=getComputedStyle(card).borderRadius||'14px';
+ c.style.transition='left .42s cubic-bezier(.22,.8,.28,1),top .42s cubic-bezier(.22,.8,.28,1),width .42s cubic-bezier(.22,.8,.28,1),height .42s cubic-bezier(.22,.8,.28,1),border-radius .42s';
+ document.body.appendChild(c);
+ var t0=Date.now();
+ var iv=setInterval(function(){
+  var cands=[];
+  var all=document.querySelectorAll('img');
+  for(var i=0;i<all.length;i++){var im=all[i];if(im===c)continue;
+   if(im.closest('.elp-card'))continue;if(im.closest('.elpop-rail'))continue;
+   var q=im.getBoundingClientRect();
+   if(q.width>=240&&q.height>=240&&q.top<520&&q.top>-80)cands.push(im);}
+  var late=Date.now()-t0>1300;
+  if(!cands.length&&!late)return;
+  clearInterval(iv);
+  var t=cands[0];
+  if(!t){c.remove();return;}
+  var q=t.getBoundingClientRect();
+  t.style.opacity='0';
+  c.style.left=q.left+'px';c.style.top=q.top+'px';c.style.width=q.width+'px';c.style.height=q.height+'px';c.style.borderRadius='0px';
+  setTimeout(function(){t.style.opacity='';c.remove()},460);
+ },40);
+}
+document.addEventListener('click',function(e){
+ var card=e.target.closest?e.target.closest('.elp-card'):null;
+ if(card&&!RM){
+  var img=card.querySelector('img');
+  if(img&&!card.querySelector('.elp-price')===false)heroFly(card,img);
+ }
+ var b=e.target.closest?e.target.closest('button,a,[role=button]'):null;
+ if(!b)return;
+ var t=((b.innerText||'')+' '+(b.getAttribute('aria-label')||'')).trim();
+ if(!/الوضع|theme|dark mode|light mode/i.test(t))return;
+ if(RM)return;
+ var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ de.style.transition='none';
+ de.style.clipPath='circle(0px at '+x+'px '+y+'px)';
+ requestAnimationFrame(function(){requestAnimationFrame(function(){
+  de.style.transition='clip-path .55s cubic-bezier(.2,.75,.3,1)';
+  de.style.clipPath='circle(160% at '+x+'px '+y+'px)';
+  setTimeout(function(){de.style.transition='';de.style.clipPath=''},640);
+ })});
+},true);
+var MAP={'MOST WANTED':'الأكثر طلباً','FRESH DROP':'إصدار جديد','BEST SELLERS':'الأكثر مبيعاً','NEW ARRIVALS':'وصل حديثاً'};
+function arabic(){
+ var els=document.querySelectorAll('span,p,div,h1,h2,h3,a');
+ for(var i=0;i<els.length;i++){var el=els[i];if(el.children.length)continue;
+  var t=(el.textContent||'').trim();
+  if(MAP[t])el.textContent=MAP[t];}
+}
+style();arabic();setTimeout(arabic,1200);setTimeout(arabic,2600);
+var q=0;
+new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;arabic()})}).observe(document.body,{childList:true,subtree:true});
+})();
