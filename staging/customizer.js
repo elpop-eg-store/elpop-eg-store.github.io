@@ -5,7 +5,7 @@
   function unlock(){$("lock").hidden=true;$("lock").style.display="none";$("app").hidden=false;boot();}
   if(sessionStorage.getItem(SESS)==="1")unlock();
   $("lockForm").onsubmit=function(e){e.preventDefault();sha($("pw").value).then(function(h){if(h===HASH){sessionStorage.setItem(SESS,"1");unlock();}else{$("lockErr").textContent="كلمة السر غلط";}});};
-  var Z,S,pv=$("pv"),tab="colors",timer;
+  var dev=window.innerWidth<800?390:1280,Z,S,pv=$("pv"),tab="colors",timer;
   function boot(){
     var s=document.createElement("script");s.src="cz-apply.js";s.onload=function(){Z=window.ELPOP_CZ;init();};document.head.appendChild(s);
   }
@@ -18,18 +18,21 @@
   }
   function push(){try{pv.contentWindow.postMessage({type:"elpop-cz",settings:S},location.origin);}catch(e){}}
   function save(){localStorage.setItem(Z.KEY,JSON.stringify(S));$("saved").textContent="تم الحفظ ✓";clearTimeout(timer);timer=setTimeout(function(){$("saved").textContent="محفوظ تلقائياً"},1500);push();}
+  function fit(){var fw=pv.parentNode,cw=fw.clientWidth-16,ch=fw.clientHeight-20;if(cw<=0)return;var s=Math.min(1,cw/dev);pv.style.width=dev+"px";pv.style.height=Math.max(300,ch/s)+"px";pv.style.transform="translateX(-50%) scale("+s+")";}
+  window.addEventListener("resize",fit);
   function init(){
     S=load();
     pv.addEventListener("load",function(){setTimeout(inject,200);});setInterval(inject,800);
     if(pv.contentDocument&&pv.contentDocument.readyState==="complete")inject();
     var T=[["colors","الألوان"],["bg","الخلفية والأشكال"],["font","الخطوط"],["text","النصوص"],["secs","الأقسام"],["grid","المنتجات"]];
     $("tabs").innerHTML="";T.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.dataset.t=t[0];b.onclick=function(){tab=t[0];draw();};$("tabs").appendChild(b);});
-    [].forEach.call(document.querySelectorAll(".dev button"),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll(".dev button"),function(x){x.classList.remove("on")});b.classList.add("on");pv.style.width=b.dataset.w;};});
+    [].forEach.call(document.querySelectorAll(".dev button"),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll(".dev button"),function(x){x.classList.remove("on")});b.classList.add("on");dev=+b.dataset.w;fit();};});
     $("bReset").onclick=function(){if(confirm("ترجع كل الإعدادات للوضع الأصلي؟")){S=Z.merge(null);localStorage.removeItem(Z.KEY);push();draw();}};
     $("bCss").onclick=function(){dl("elpop-theme.css",Z.css(S),"text/css");};
     $("bJson").onclick=function(){dl("elpop-theme.json",JSON.stringify(S,null,2),"application/json");};
     $("bImp").onclick=function(){$("fImp").click();};
     $("fImp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{S=Z.merge(JSON.parse(r.result));save();draw();}catch(e){alert("الملف مش صالح");}};r.readAsText(f);};
+    [].forEach.call(document.querySelectorAll(".dev button"),function(x){x.classList.toggle("on",+x.dataset.w===dev);});fit();setTimeout(fit,300);
     draw();
   }
   function dl(n,t,m){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:m+";charset=utf-8"}));a.download=n;document.body.appendChild(a);a.click();a.remove();}
