@@ -400,3 +400,44 @@ style();arabic();setTimeout(arabic,1200);setTimeout(arabic,2600);
 var q=0;
 new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;arabic()})}).observe(document.body,{childList:true,subtree:true});
 })();
+/* ELPOP effects 3: staggered card reveal (80ms), category tile container expansion. */
+(function(){
+if(window.__ELP_FX3)return;window.__ELP_FX3=1;
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(RM||!window.IntersectionObserver)return;
+var CSS=[
+'.elp-pre{opacity:0;transform:translateY(16px)}',
+'.elp-in{opacity:1;transform:none;transition:opacity .42s ease,transform .42s cubic-bezier(.2,.8,.2,1)}',
+'.elp-expand{position:fixed;z-index:2147482000;background:#111;pointer-events:none;border-radius:14px;transition:left .45s cubic-bezier(.3,.7,.2,1),top .45s cubic-bezier(.3,.7,.2,1),width .45s cubic-bezier(.3,.7,.2,1),height .45s cubic-bezier(.3,.7,.2,1),border-radius .45s,opacity .3s}'
+].join('\n');
+var st=document.createElement('style');st.id='elp-fx3';st.textContent=CSS;document.head.appendChild(st);
+var queue=[],timer=0;
+function flush(){timer=0;var n=0;queue.forEach(function(el){setTimeout(function(){el.classList.add('elp-in')},n*80);n++});queue=[]}
+var io=new IntersectionObserver(function(es){
+ es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);queue.push(e.target);if(!timer)timer=setTimeout(flush,30)}});
+},{threshold:.08});
+function tag(){
+ var cs=document.querySelectorAll('.elp-card');
+ for(var i=0;i<cs.length;i++){var c=cs[i];if(c.dataset.elpS)continue;
+  c.dataset.elpS='1';
+  var r=c.getBoundingClientRect();
+  if(r.top<window.innerHeight&&r.bottom>0&&window.scrollY<50&&false){continue}
+  c.classList.add('elp-pre');io.observe(c);
+  (function(el){setTimeout(function(){el.classList.add('elp-in')},3000)})(c);
+ }
+}
+tag();setTimeout(tag,900);setTimeout(tag,2200);
+var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;tag()})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',function(e){
+ var a=e.target.closest?e.target.closest('a,button,[role=button]'):null;
+ if(!a||!/تسوق المجموعة/.test(a.innerText||''))return;
+ var tile=a;for(var k=0;k<5&&tile.parentElement;k++){var rr=tile.getBoundingClientRect();if(rr.width>140&&rr.height>160)break;tile=tile.parentElement}
+ var r=tile.getBoundingClientRect();
+ var d=document.createElement('div');d.className='elp-expand';
+ d.style.left=r.left+'px';d.style.top=r.top+'px';d.style.width=r.width+'px';d.style.height=r.height+'px';
+ document.body.appendChild(d);
+ requestAnimationFrame(function(){requestAnimationFrame(function(){d.style.left='0px';d.style.top='0px';d.style.width='100vw';d.style.height='100vh';d.style.borderRadius='0px'})});
+ setTimeout(function(){d.style.opacity='0'},480);
+ setTimeout(function(){d.remove()},820);
+},true);
+})();
