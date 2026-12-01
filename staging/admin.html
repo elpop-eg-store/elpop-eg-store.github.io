@@ -14,12 +14,25 @@
   <div class="adm-card">
     <h1 class="adm-logo">EL<span>POP</span></h1>
     <p class="adm-sub">لوحة التحكم — دخول الإدارة فقط</p>
-    <label>الإيميل</label>
-    <input id="admEmail" type="email" autocomplete="email" dir="ltr">
+    <label>اسم المستخدم</label>
+    <input id="admUser" type="text" autocomplete="username" dir="ltr">
     <label>كلمة السر</label>
     <input id="admPass" type="password" autocomplete="current-password" dir="ltr">
     <p class="adm-err" id="admErr"></p>
     <button class="adm-btn" id="admGo">دخول</button>
+  </div>
+</div>
+
+<div class="adm-login" id="admReset" hidden>
+  <div class="adm-card">
+    <h1 class="adm-logo">EL<span>POP</span></h1>
+    <p class="adm-sub">تعيين كلمة سر جديدة للوحة التحكم</p>
+    <label>كلمة السر الجديدة</label>
+    <input id="admNewPass" type="password" autocomplete="new-password" dir="ltr">
+    <label>تأكيد كلمة السر</label>
+    <input id="admNewPass2" type="password" autocomplete="new-password" dir="ltr">
+    <p class="adm-err" id="admResetErr"></p>
+    <button class="adm-btn" id="admResetGo">حفظ كلمة السر</button>
   </div>
 </div>
 
