@@ -5,3 +5,4 @@ html[dir=ltr] .mega { right: auto; left: 0; }
 html[dir=ltr] .ins .steps,
 html[dir=ltr] .lbox,
 html[dir=ltr] .lcard { text-align: left; }
+html[dir=ltr] .wa-float { inset-inline-start: auto; inset-inline-end: 16px; }
