@@ -296,7 +296,7 @@ function elem(el){
   if(tag==='SCRIPT'||tag==='STYLE')return;
   for(var i=0;i<ATTRS.length;i++){var a=el.getAttribute(ATTRS[i]);if(a&&AR.test(a)){var nv=tr(a);if(nv!==a)el.setAttribute(ATTRS[i],nv);}}
   var kids=el.childNodes;
-  for(var j=0;j<kids.length;j++)elem(kids[j]);
+  for(var j=0;j<kids.length;j++){try{elem(kids[j]);}catch(e){}}
 }
 function walk(root){elem(root||document.body);}
 function meta(){
@@ -311,9 +311,11 @@ function startObs(){
   if(obs)return;
   obs=new MutationObserver(function(muts){
     for(var i=0;i<muts.length;i++){
-      var m=muts[i];
-      if(m.type==='characterData'){node(m.target);}
-      for(var j=0;j<m.addedNodes.length;j++)elem(m.addedNodes[j]);
+      try{
+        var m=muts[i];
+        if(m.type==='characterData'){node(m.target);}
+        for(var j=0;j<m.addedNodes.length;j++)elem(m.addedNodes[j]);
+      }catch(e){}
     }
   });
   obs.observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -321,7 +323,9 @@ function startObs(){
 function apply(){
   document.documentElement.setAttribute('lang','en');
   document.documentElement.setAttribute('dir','ltr');
-  meta();walk();startObs();
+  try{meta();}catch(e){}
+  try{walk();}catch(e){}
+  try{startObs();}catch(e){}
 }
 function btn(){
   var nav=document.querySelector('header .nav');
