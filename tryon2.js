@@ -128,6 +128,10 @@
     };
     go.addEventListener("click", function () {
       if (!person) return;
+      var garEl = document.querySelector(".to-back.open .to-gar");
+      if (garEl && garEl.src && garEl.src.indexOf("data:") === 0) cur.src = garEl.src;
+      var nameEl = document.querySelector(".to-back.open .to-name");
+      if (nameEl && nameEl.textContent) cur.name = nameEl.textContent;
       resBox.hidden = true; errBox.hidden = true; go.disabled = true;
       runAI(st, person).then(function (url) {
         stBox.hidden = true;
