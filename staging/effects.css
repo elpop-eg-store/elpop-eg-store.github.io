@@ -29,3 +29,14 @@
 @keyframes fx-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .2; } }
 
 }
+
+/* batch 2: collapsing header, quick-view FLIP, theme circle reveal */
+@media (prefers-reduced-motion: no-preference) {
+  header .nav { transition: height .35s cubic-bezier(.22,1,.36,1); }
+  header .logo { transition: font-size .35s cubic-bezier(.22,1,.36,1); }
+  header.fx-shrink { box-shadow: 0 12px 32px rgba(0,0,0,.38); }
+  header.fx-shrink .nav { height: 54px; }
+  header.fx-shrink .logo { font-size: 22px; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+}
+.fx-ghost { position: fixed; z-index: 10001; margin: 0; pointer-events: none; object-fit: cover; }
