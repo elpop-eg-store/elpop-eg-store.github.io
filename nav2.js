@@ -25,6 +25,7 @@
       return r;
     };
     f.__nav2 = 1;
+    if (orig.__fx) f.__fx = 1;
     window[name] = f;
   }
   function init() {
@@ -34,4 +35,10 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+  /* effects.js يعيد تغليف openView بعد التحميل — نعيد التأكيد إن الغلافة لسه موجودة */
+  var tries = 0;
+  var iv = setInterval(function () {
+    init();
+    if (++tries > 24) clearInterval(iv);
+  }, 500);
 })();
