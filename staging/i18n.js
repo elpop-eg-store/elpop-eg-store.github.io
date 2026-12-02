@@ -340,6 +340,7 @@ function btn(){
   nav.appendChild(b);paint();
   return true;
 }
+window.__i18n={tr:tr,walk:walk,startObs:startObs,applied:function(){return !!obs;}};
 function boot(){
   var tries=0;var iv=setInterval(function(){if(btn()||++tries>15)clearInterval(iv);},400);
   if(localStorage.getItem(KEY)==='en'){apply();}
