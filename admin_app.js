@@ -69,24 +69,23 @@
     }).catch(function () { role = null; return false; });
   }
 
-  function resolveEmail(idf) {
-    if (idf.indexOf("@") > -1) return Promise.resolve(idf.toLowerCase());
-    return sb.rpc("admin_email_for_username", { u: idf }).then(function (r) {
+  function ownerEmail() {
+    return sb.rpc("admin_owner_email").then(function (r) {
       return (r && r.data) ? String(r.data) : null;
     }).catch(function () { return null; });
   }
 
   $("admGo").onclick = function () {
-    var idf = $("admUser").value.trim(), pass = $("admPass").value, err = $("admErr");
+    var pass = $("admPass").value, err = $("admErr");
     err.textContent = "";
-    if (!idf || !pass) { err.textContent = "اكتب اسم المستخدم وكلمة السر"; return; }
+    if (!pass) { err.textContent = "اكتب كلمة السر"; return; }
     var btn = $("admGo"); btn.disabled = true; btn.innerHTML = '<span class="adm-spin"></span>';
     load().then(function (ok) {
       if (!ok) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
-      resolveEmail(idf).then(function (email) {
-        if (!email) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "اسم المستخدم أو كلمة السر غلط"; return; }
+      ownerEmail().then(function (email) {
+        if (!email) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
         sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
-          if (r.error) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "اسم المستخدم أو كلمة السر غلط"; return; }
+          if (r.error) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "كلمة السر غلط"; return; }
           user = r.data.user;
           loadRole().then(function (isAdm) {
             btn.disabled = false; btn.textContent = "دخول";
