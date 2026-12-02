@@ -1,0 +1,26 @@
+/* ELPOP hero refresh (2026-12-03): fintech-style opening - search pill, quick-action tiles, content sheet. Uses theme vars, safe with the customizer. */
+.hero{min-height:640px}
+.hero-content{max-width:640px}
+@keyframes hUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.hero-content>*{animation:hUp .7s cubic-bezier(.22,.8,.3,1) both}
+.hero-content>*:nth-child(2){animation-delay:.08s}
+.hero-content>*:nth-child(3){animation-delay:.16s}
+.hero-content>*:nth-child(4){animation-delay:.24s}
+.hero-content>*:nth-child(5){animation-delay:.32s}
+.hero-content>*:nth-child(6){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){.hero-content>*{animation:none}}
+.hero-search{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 6px 6px 14px;max-width:430px;margin-bottom:24px;backdrop-filter:blur(12px);transition:border-color .25s,box-shadow .25s}
+.hero-search:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(183,255,57,.13)}
+.hero-search>svg{flex:none;color:var(--muted)}
+.hero-search input{flex:1;background:none;border:none;outline:none;color:var(--white);font:inherit;font-size:14px;min-width:0}
+.hero-search input::placeholder{color:var(--muted)}
+.hero-search button{flex:none;width:36px;height:36px;border-radius:50%;border:none;background:var(--green);color:#0a1206;display:grid;place-items:center;cursor:pointer;transition:transform .2s}
+.hero-search button:hover{transform:scale(1.07)}
+.hero-qa{display:flex;gap:16px;margin-top:28px;flex-wrap:wrap}
+.qa{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;color:var(--white);text-decoration:none;font:700 11.5px Cairo,sans-serif;cursor:pointer;padding:0}
+.qa-ic{width:60px;height:60px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;color:var(--green);transition:background .22s,color .22s,transform .22s,box-shadow .22s}
+.qa:hover .qa-ic{background:var(--green);color:#0a1206;transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.qa:active .qa-ic{transform:scale(.93)}
+.fsheet{position:relative;z-index:3;background:var(--panel);border-radius:34px 34px 0 0;margin-top:-34px;padding-top:32px;border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -22px 60px rgba(0,0,0,.45)}
+.fsheet .trust{margin-top:0}
+@media (max-width:768px){.hero{min-height:600px}.qa-ic{width:54px;height:54px;border-radius:16px}.hero-qa{gap:12px}.fsheet{border-radius:26px 26px 0 0;margin-top:-26px}}
