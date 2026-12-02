@@ -1,6 +1,15 @@
 /* ELPOP i18n: AR/EN switch with DOM text-node translation. Default AR; EN via header toggle, persisted. */
 (function(){
 var DICT={
+"جربها": "Try on",
+"جربها بالكاميرا": "Try it on camera",
+"غرفة القياس": "Fitting room",
+"معاينة تقريبية بالكاميرا": "Approximate camera preview",
+"بنجهز الكاميرا...": "Getting the camera ready...",
+"بنجهز التتبع...": "Getting tracking ready...",
+"قف قدام الكاميرا وخلي جسمك يبان": "Stand in front of the camera so your body is visible",
+"الكاميرا مش متاحة - اسمح بالوصول من إعدادات المتصفح": "Camera unavailable - allow access in your browser settings",
+"حصلت مشكلة في تحميل التجربة - جرب تاني": "Something went wrong loading the preview - try again",
 "أسوان": "Aswan",
 "أسيوط": "Asyut",
 "الإسكندرية": "Alexandria",
