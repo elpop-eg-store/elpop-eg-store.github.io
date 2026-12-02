@@ -262,7 +262,9 @@ var DICT={
 "داخل كزائر.": "Browsing as guest.",
 "الصوت": "Sound"
 };
-var PREFIX=[["مسجّل بحساب جوجل: ", "Signed in with Google: "], ["تمت الإضافة: ", "Added: "], ["مرحبًا ELPOP 👋 عايز أعرف تفاصيل: ", "Hi ELPOP 👋 I'd like details about: "], ["نفدت الكمية من: ", "Sold out: "], ["طلب جديد من ELPOP — رقم ", "New order from ELPOP — number "], ["رقم الطلب: ", "Order number: "], ["محتاجين: ", "We need: "]];
+var PREFIX=[
+["فيديو من Pexels (مش منتجات ELPOP) • ","Video from Pexels (not ELPOP products) • "],
+["مسجّل بحساب جوجل: ", "Signed in with Google: "], ["تمت الإضافة: ", "Added: "], ["مرحبًا ELPOP 👋 عايز أعرف تفاصيل: ", "Hi ELPOP 👋 I'd like details about: "], ["نفدت الكمية من: ", "Sold out: "], ["طلب جديد من ELPOP — رقم ", "New order from ELPOP — number "], ["رقم الطلب: ", "Order number: "], ["محتاجين: ", "We need: "]];
 var KEY='elpop_lang';
 var AR=/[\u0600-\u06FF]/;
 function tr(s){
