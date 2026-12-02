@@ -24,3 +24,7 @@
 .fsheet{position:relative;z-index:3;background:var(--panel);border-radius:34px 34px 0 0;margin-top:-34px;padding-top:32px;border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -22px 60px rgba(0,0,0,.45)}
 .fsheet .trust{margin-top:0}
 @media (max-width:768px){.hero{min-height:600px}.qa-ic{width:54px;height:54px;border-radius:16px}.hero-qa{gap:12px}.fsheet{border-radius:26px 26px 0 0;margin-top:-26px}}
+/* Scrim so hero text stays readable on bright video frames (2026-12-03). */
+.hero:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(270deg,rgba(5,8,6,.78) 0%,rgba(5,8,6,.45) 42%,rgba(5,8,6,.05) 75%)}
+.hero-content .eyebrow,.hero-content p{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+.hero-content h1{text-shadow:0 2px 22px rgba(0,0,0,.5)}
