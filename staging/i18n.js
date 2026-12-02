@@ -1,6 +1,15 @@
 /* ELPOP i18n: AR/EN switch with DOM text-node translation. Default AR; EN via header toggle, persisted. */
 (function(){
-var DICT={
+var DICT={"كاميرا لايف": "Live camera",
+"صورة واقعية AI": "Photorealistic AI photo",
+"صورة واقعية بالذكاء الاصطناعي": "Photorealistic AI try-on",
+"اختار صورتك أو صوّر نفسك": "Choose your photo or take one",
+"موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.": "I agree my photo is sent once to a free external AI service (Hugging Face) so the item can be composited onto it. The photo is used only for the try-on.",
+"اعمل التركيب الواقعي": "Generate realistic try-on",
+"افتح الصورة بحجمها الكامل": "Open full-size image",
+"الخدمة المجانية مش قادرة دلوقتي": "The free service is busy right now",
+"جرب تاني بعد شوية، أو استخدم وضع الكاميرا الليف.": "Try again in a bit, or use the live camera mode.",
+
 "جربها": "Try on",
 "جربها بالكاميرا": "Try it on camera",
 "غرفة القياس": "Fitting room",
