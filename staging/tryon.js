@@ -55,7 +55,7 @@ function openTryon(src,name){
   back.classList.add('open');
   document.body.style.overflow='hidden';
   var video=modal.querySelector('video'),gar=modal.querySelector('.to-gar'),hint=modal.querySelector('.to-hint'),load=modal.querySelector('.to-load'),stage=modal.querySelector('.to-stage');
-  load.hidden=false;hint.hidden=true;hint.classList.remove('err');
+  load.hidden=false;hint.hidden=true;hint.classList.remove('err');gar.style.opacity='0';
   prepGarment(src,function(u){gar.src=u});
   cur={video:video,gar:gar,hint:hint,stage:stage,back:back};
   S.on=false;
