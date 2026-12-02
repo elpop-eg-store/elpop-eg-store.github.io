@@ -69,6 +69,10 @@
     }).catch(function () { role = null; return false; });
   }
 
+  function normPass(p) {
+    return String(p || "").replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }).trim();
+  }
+
   function ownerEmail() {
     return sb.rpc("admin_owner_email").then(function (r) {
       return (r && r.data) ? String(r.data) : null;
@@ -76,7 +80,7 @@
   }
 
   $("admGo").onclick = function () {
-    var pass = $("admPass").value, err = $("admErr");
+    var pass = normPass($("admPass").value), err = $("admErr");
     err.textContent = "";
     if (!pass) { err.textContent = "اكتب كلمة السر"; return; }
     var btn = $("admGo"); btn.disabled = true; btn.innerHTML = '<span class="adm-spin"></span>';
@@ -85,7 +89,7 @@
       ownerEmail().then(function (email) {
         if (!email) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
         sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
-          if (r.error) { btn.disabled = false; btn.textContent = "دخول"; err.textContent = "كلمة السر غلط"; return; }
+          if (r.error) { btn.disabled = false; btn.textContent = "دخول"; var m = (r.error.message || "").toLowerCase(); err.textContent = /rate|too many/.test(m) ? "محاولات كتير، استنى دقيقة وجرب تاني" : "كلمة السر غلط"; return; }
           user = r.data.user;
           loadRole().then(function (isAdm) {
             btn.disabled = false; btn.textContent = "دخول";
@@ -98,7 +102,7 @@
   };
 
   $("admResetGo").onclick = function () {
-    var p1 = $("admNewPass").value, p2 = $("admNewPass2").value, err = $("admResetErr");
+    var p1 = normPass($("admNewPass").value), p2 = normPass($("admNewPass2").value), err = $("admResetErr");
     err.textContent = "";
     if (!p1 || p1.length < 6) { err.textContent = "كلمة السر لازم تكون ٦ حروف على الأقل"; return; }
     if (p1 !== p2) { err.textContent = "كلمتا السر مش متطابقتين"; return; }
@@ -118,6 +122,20 @@
     });
   };
   $("admPass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("admGo").click(); });
+  $("admForgot").onclick = function () {
+    var err = $("admErr"); err.textContent = "";
+    var btn = $("admForgot"); btn.disabled = true;
+    load().then(function (ok) {
+      if (!ok) { btn.disabled = false; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
+      ownerEmail().then(function (email) {
+        if (!email) { btn.disabled = false; err.textContent = "الشبكة مش متاحة دلوقتي."; return; }
+        sb.auth.resetPasswordForEmail(email, { redirectTo: "https://elpop-eg-store.github.io/admin.html" }).then(function (r) {
+          btn.disabled = false;
+          err.textContent = r.error ? "حصلت مشكلة، جرب تاني بعد شوية" : "بعتنا لينك على الإيميل، افتحه واعمل كلمة سر جديدة ✓";
+        });
+      });
+    });
+  };
   $("admOut").onclick = function () { sb.auth.signOut().then(showLogin); };
 
   function enterApp() {
