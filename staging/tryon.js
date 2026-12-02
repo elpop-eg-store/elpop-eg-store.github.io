@@ -14,7 +14,7 @@ function inject(){
     b.className='tryon-btn';b.type='button';
     b.innerHTML=svg()+'<span>'+T('جربها')+'</span>';
     b.setAttribute('aria-label',T('جربها بالكاميرا'));
-    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openTryon(img.currentSrc||img.src,img.alt||'');});
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.openTryon(img.currentSrc||img.src,img.alt||'');});
     ph.appendChild(b);
   });
 }
