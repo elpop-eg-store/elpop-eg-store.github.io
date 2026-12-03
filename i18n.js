@@ -1,6 +1,8 @@
 /* ELPOP i18n: AR/EN switch with DOM text-node translation. Default AR; EN via header toggle, persisted. */
 (function(){
-var DICT={"جربها عليك": "Try it on",
+var DICT={"جرب صورة AI بدل الكاميرا": "Try the AI photo instead of the camera",
+"التحميل خد وقت طويل - اتأكد من النت وجرب تاني": "Loading took too long - check your connection and try again",
+"جربها عليك": "Try it on",
 "كاميرا لايف": "Live camera",
 "صورة واقعية AI": "Photorealistic AI photo",
 "صورة واقعية بالذكاء الاصطناعي": "Photorealistic AI try-on",
