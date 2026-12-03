@@ -40,7 +40,6 @@ function buildModal(){
   back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية بالكاميرا')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><div class="to-inner"><video autoplay playsinline muted></video></div><img class="to-gar" alt=""><div class="to-guide" hidden><svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="42" r="26"/><path d="M55 100 Q100 78 145 100 L156 190 Q100 206 44 190 Z"/></svg><span>'+T('قف في الإطار وخلي كتفك وجسمك يبقوا واضحين')+'</span></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الكاميرا...')+'</div></div><div class="to-hint" hidden>'+T('قف قدام الكاميرا وخلي جسمك يبان')+'</div></div><div class="to-name"></div></div>';
   back.addEventListener('click',function(e){
     if(e.target===back||e.target.closest('.to-x')){closeTryon();return}
-    if(e.target.closest('.to-goai')){var tb=back.querySelector('.to-tabs');var ai=tb&&[...tb.querySelectorAll('button')].find(function(x){return /AI/.test(x.textContent)});if(ai)ai.click();}
   });
   document.body.appendChild(back);
   return back;
@@ -112,7 +111,7 @@ function openTryon(src,name){
   }).catch(function(err){
     load.hidden=true;hint.hidden=false;hint.classList.add('err');
     var msg=(err&&(err.name==='NotAllowedError'||err.name==='NotFoundError'||err.name==='NotReadableError'))?T('الكاميرا مش متاحة - اسمح بالوصول من إعدادات المتصفح'):T('التحميل خد وقت طويل - اتأكد من النت وجرب تاني');
-    hint.innerHTML=msg+' <button type="button" class="to-goai">'+T('جرب صورة AI بدل الكاميرا')+'</button>';
+    hint.textContent=msg+'. '+T('جرب تفتح الموقع تاني أو من متصفح تاني');
   });
 }
 function vis(p){return p&&(p.visibility==null||p.visibility>0.45)}
