@@ -9,6 +9,7 @@ var DICT={"قف في الإطار وخلي كتفك وجسمك يبقوا واض
 "صورة واقعية بالذكاء الاصطناعي": "Photorealistic AI try-on",
 "اختار صورتك أو صوّر نفسك": "Choose your photo or take one",
 "موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.": "I agree my photo is sent once to a free external AI service (Hugging Face) so the item can be composited onto it. The photo is used only for the try-on.",
+"موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face - موديل Leffa) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.": "I agree my photo is sent once to a free external AI service (Hugging Face - Leffa model) so the item can be composited onto it. The photo is used only for the try-on.",
 "اعمل التركيب الواقعي": "Generate realistic try-on",
 "افتح الصورة بحجمها الكامل": "Open full-size image",
 "الخدمة المجانية مش قادرة دلوقتي": "The free service is busy right now",
