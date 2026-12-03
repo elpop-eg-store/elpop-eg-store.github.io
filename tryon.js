@@ -18,6 +18,23 @@ function inject(){
     ph.appendChild(b);
   });
 }
+/* زرار "جربها عليك" داخل صفحة تفاصيل المنتج */
+function injectViewBtn(){
+  var body=document.getElementById('viewBody');if(!body)return;
+  var info=body.querySelector('.viewInfo');if(!info||info.querySelector('.tryon-view-btn'))return;
+  var im=body.querySelector('.viewImg img');if(!im)return;
+  var b=document.createElement('button');
+  b.type='button';b.className='tryon-view-btn';
+  b.innerHTML=svg()+'<span>'+T('جربها عليك')+'</span>';
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var h=info.querySelector('h3');window.openTryon(im.currentSrc||im.src,(h&&h.textContent)||'');});
+  var primary=info.querySelector('.btn-primary');
+  if(primary)info.insertBefore(b,primary);else info.appendChild(b);
+}
+function watchView(){
+  var body=document.getElementById('viewBody');if(!body||body.__toWatch)return;body.__toWatch=1;
+  new MutationObserver(function(){injectViewBtn()}).observe(body,{childList:true,subtree:true});
+  injectViewBtn();
+}
 function buildModal(){
   var back=document.createElement('div');back.className='to-back';
   back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية بالكاميرا')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><div class="to-inner"><video autoplay playsinline muted></video><img class="to-gar" alt=""></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الكاميرا...')+'</div></div><div class="to-hint" hidden>'+T('قف قدام الكاميرا وخلي جسمك يبان')+'</div></div><div class="to-name"></div></div>';
@@ -92,6 +109,6 @@ function stopCam(){if(raf)cancelAnimationFrame(raf);raf=0;if(stream){stream.getT
 function closeTryon(){stopCam();cur=null;var back=document.querySelector('.to-back');if(back)back.classList.remove('open');document.body.style.overflow=''}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeTryon()});
 window.openTryon=openTryon;window.closeTryon=closeTryon;
-function boot(){inject();var box=document.getElementById('products');if(box)new MutationObserver(inject).observe(box,{childList:true,subtree:true})}
+function boot(){inject();watchView();var box=document.getElementById('products');if(box)new MutationObserver(inject).observe(box,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
