@@ -1,8 +1,14 @@
-/* ELPOP try-on v2: photorealistic AI try-on via a free hosted model (IDM-VTON on Hugging Face).
-   The customer's photo is sent to that third-party space only after explicit consent. Camera overlay stays as fallback. */
+/* ELPOP try-on v4: photorealistic AI try-on via Leffa (MIT license, commercial use OK) on free Hugging Face ZeroGPU spaces.
+   IDM-VTON was dropped: its CC BY-NC-SA license does not allow commercial use.
+   The customer's photo is sent to those third-party spaces only after explicit consent. Camera overlay stays as fallback.
+   ZeroGPU anonymous quota is per visitor IP; on quota errors we fail over across spaces, then show an honest busy message. */
 (function () {
   "use strict";
-  var SPACE = "https://yisol-idm-vton.hf.space";
+  var SPACES = [
+    { base: "https://franciszzj-leffa.hf.space", kind: "leffa" },
+    { base: "https://monk7-vtryon-a.hf.space", kind: "monk7" },
+    { base: "https://monk7-vtryon-b.hf.space", kind: "monk7" }
+  ];
   var cur = { src: "", name: "" };
   function T(s) { try { if (window.__i18n && window.__i18n.applied && window.__i18n.applied()) return window.__i18n.tr(s); } catch (e) {} return s; }
   function el(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
@@ -15,43 +21,50 @@
     window.openTryon = wrapped;
   }
 
-  function garDesc(name) { return /بنطلون|بنطال/.test(name || "") ? "pants" : "shirt"; }
+  function garType(name, kind) {
+    var lower = /بنطلون|بنطال|بنطلونات/.test(name || "");
+    var dress = /فستان/.test(name || "");
+    if (kind === "monk7") return lower ? "lower" : (dress ? "dress" : "upper");
+    return lower ? "lower_body" : (dress ? "dresses" : "upper_body");
+  }
 
-  function upload(blob, fname) {
+  function upload(space, blob, fname) {
     var fd = new FormData();
     fd.append("files", blob, fname);
-    return fetch(SPACE + "/upload", { method: "POST", body: fd }).then(function (r) {
+    return fetch(space.base + "/gradio_api/upload", { method: "POST", body: fd }).then(function (r) {
       if (!r.ok) throw new Error("upload " + r.status);
       return r.json();
     }).then(function (a) { return a && a[0]; });
   }
-  function fileData(path, fname) {
-    return { path: path, url: SPACE + "/file=" + path, orig_name: fname, size: null, mime_type: "image/jpeg", meta: { _type: "gradio.FileData" } };
+  function fileData(space, path, fname) {
+    return { path: path, url: space.base + "/file=" + path, orig_name: fname, size: null, mime_type: "image/jpeg", meta: { _type: "gradio.FileData" } };
   }
   function dataUrlToBlob(u) {
     return fetch(u).then(function (r) { return r.blob(); });
   }
 
-  function runAI(st, personBlob) {
+  function payload(space, pPath, gPath) {
+    if (space.kind === "monk7") {
+      return { data: [fileData(space, pPath, "person.jpg"), fileData(space, gPath, "garment.jpg"), garType(cur.name, "monk7"), false, 30, 2.5, 42], fn_index: 0 };
+    }
+    return { data: [fileData(space, pPath, "person.jpg"), fileData(space, gPath, "garment.jpg"), false, 30, 2.5, 42, "viton_hd", garType(cur.name, "leffa"), false], fn_index: 2 };
+  }
+  function quotaErr(t) { return /quota|ZeroGPU|exceeded|rate/i.test(t || ""); }
+
+  function runOnSpace(space, st, personBlob) {
     var sh = "elpop" + Date.now() + "" + Math.floor(Math.random() * 1e4);
-    st.set("رفع الصور...", 0);
-    return Promise.all([upload(personBlob, "person.jpg"), dataUrlToBlob(cur.src).then(function (b) { return upload(b, "garment.jpg"); })]).then(function (paths) {
+    st.set(T("رفع الصور..."));
+    return Promise.all([upload(space, personBlob, "person.jpg"), dataUrlToBlob(cur.src).then(function (b) { return upload(space, b, "garment.jpg"); })]).then(function (paths) {
       if (!paths[0] || !paths[1]) throw new Error("upload failed");
-      st.set("في الطابور...", 0);
-      var body = {
-        data: [
-          { background: fileData(paths[0], "person.jpg"), layers: [], composite: null, id: null },
-          fileData(paths[1], "garment.jpg"),
-          garDesc(cur.name), true, false, 30, 42
-        ],
-        fn_index: 2, session_hash: sh
-      };
-      return fetch(SPACE + "/queue/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) {
+      st.set(T("في الطابور..."));
+      var body = payload(space, paths[0], paths[1]);
+      body.session_hash = sh;
+      return fetch(space.base + "/gradio_api/queue/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) {
         if (!r.ok) throw new Error("join " + r.status);
         return r.json();
       }).then(function () {
         return new Promise(function (resolve, reject) {
-          fetch(SPACE + "/queue/data?session_hash=" + sh).then(function (r) {
+          fetch(space.base + "/gradio_api/queue/data?session_hash=" + sh).then(function (r) {
             if (!r.ok || !r.body) { reject(new Error("stream " + r.status)); return; }
             var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", done = false;
             function fail(m) { if (!done) { done = true; reject(new Error(m)); } }
@@ -65,13 +78,20 @@
                   var line = blk.split("\n").filter(function (l) { return l.indexOf("data:") === 0; })[0];
                   if (!line) return;
                   var msg; try { msg = JSON.parse(line.slice(5)); } catch (e) { return; }
-                  if (msg.msg === "estimation" && msg.rank_eta) st.set("في الطابور... متوقع حوالي " + Math.ceil(msg.rank_eta) + " ثانية", 0);
-                  else if (msg.msg === "process_starts") st.set("القطعة بتتركب على صورتك...", 1);
-                  else if (msg.msg === "log" && msg.log) st.note(msg.log);
+                  if (msg.msg === "estimation" && msg.rank_eta) st.set(T("في الطابور...") + " ~" + Math.ceil(msg.rank_eta) + " " + T("ثانية"));
+                  else if (msg.msg === "process_starts") st.set(T("القطعة بتتركب على صورتك..."));
                   else if (msg.msg === "process_completed") {
-                    var d = msg.output && msg.output.data;
-                    if (d && d[0] && d[0].url) ok(d[0].url);
-                    else fail((d && typeof d[2] === "string" && d[2]) || "الخدمة مشغولة دلوقتي");
+                    var out = msg.output || {};
+                    if (out.error) { fail(String(out.error)); return; }
+                    var d = out.data;
+                    if (space.kind === "monk7") {
+                      if (d && d[1] && d[1].ok && d[1].image) ok(d[1].image);
+                      else fail((d && d[1] && d[1].message) || "الخدمة مشغولة دلوقتي");
+                    } else {
+                      if (d && d[0] && d[0].url) ok(d[0].url);
+                      else if (d && d[0] && d[0].path) ok(space.base + "/file=" + d[0].path);
+                      else fail("الخدمة مشغولة دلوقتي");
+                    }
                   } else if (msg.msg === "process_error") fail("حصل خطأ في الخدمة");
                   else if (msg.msg === "close_stream") fail("الخدمة قفلت قبل النتيجة");
                 });
@@ -82,6 +102,20 @@
         });
       });
     });
+  }
+
+  function runAI(st, personBlob) {
+    var i = 0, lastErr = null;
+    function next() {
+      if (i >= SPACES.length) throw (lastErr || new Error("كل الخوادم مشغولة"));
+      var space = SPACES[i++];
+      return runOnSpace(space, st, personBlob).catch(function (e) {
+        lastErr = e;
+        if (quotaErr(e && e.message)) return next(); /* quota: try the mirror */
+        throw e; /* real error: report, do not hammer mirrors */
+      });
+    }
+    return next();
   }
 
   function buildPanel(modal) {
@@ -99,7 +133,7 @@
       '<p class="to-ai-t">' + T("صورة واقعية بالذكاء الاصطناعي") + '</p>' +
       '<label class="to-ai-pick"><input type="file" accept="image/*" hidden><span>' + T("اختار صورتك أو صوّر نفسك") + '</span></label>' +
       '<img class="to-ai-prev" alt="" hidden>' +
-      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.") + '</span></label>' +
+      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face - موديل Leffa) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.") + '</span></label>' +
       '<button type="button" class="to-ai-go" disabled>' + T("اعمل التركيب الواقعي") + '</button>' +
       '<div class="to-ai-st" hidden></div>' +
       '<div class="to-ai-res" hidden><img alt=""><a class="to-ai-dl" target="_blank" rel="noopener">' + T("افتح الصورة بحجمها الكامل") + '</a></div>' +
