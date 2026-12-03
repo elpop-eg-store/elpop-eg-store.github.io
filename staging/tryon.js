@@ -109,7 +109,7 @@ function openTryon(src,name){
     stream=r[1];video.srcObject=stream;
     return withTimeout(video.play(),6000).catch(function(){}).then(function(){load.hidden=false;load.firstElementChild.lastChild.textContent=T('بنجهز التتبع...');setTimeout(function(){if(cur&&cur.back===back)load.hidden=true},400);tick();});
   }).catch(function(err){
-    load.hidden=true;hint.hidden=false;hint.classList.add('err');
+    load.hidden=true;hint.hidden=false;hint.classList.add('err');var g=back.querySelector('.to-guide');if(g)g.hidden=true;
     var msg=(err&&(err.name==='NotAllowedError'||err.name==='NotFoundError'||err.name==='NotReadableError'))?T('الكاميرا مش متاحة - اسمح بالوصول من إعدادات المتصفح'):T('التحميل خد وقت طويل - اتأكد من النت وجرب تاني');
     hint.textContent=msg+'. '+T('جرب تفتح الموقع تاني أو من متصفح تاني');
   });
