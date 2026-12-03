@@ -97,7 +97,7 @@
     panel.hidden = true;
     panel.innerHTML =
       '<p class="to-ai-t">' + T("صورة واقعية بالذكاء الاصطناعي") + '</p>' +
-      '<label class="to-ai-pick"><input type="file" accept="image/*" capture="user" hidden><span>' + T("اختار صورتك أو صوّر نفسك") + '</span></label>' +
+      '<label class="to-ai-pick"><input type="file" accept="image/*" hidden><span>' + T("اختار صورتك أو صوّر نفسك") + '</span></label>' +
       '<img class="to-ai-prev" alt="" hidden>' +
       '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.") + '</span></label>' +
       '<button type="button" class="to-ai-go" disabled>' + T("اعمل التركيب الواقعي") + '</button>' +
