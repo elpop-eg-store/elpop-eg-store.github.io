@@ -14,7 +14,7 @@
 .to-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .to-gar{position:absolute;top:0;left:0;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));will-change:transform,width}
 .to-hint{position:absolute;inset-inline:16px;bottom:14px;background:rgba(8,10,9,.75);border:1px solid var(--line);color:var(--white);border-radius:14px;padding:10px 14px;font:600 12.5px Cairo,sans-serif;text-align:center;backdrop-filter:blur(8px)}
-.to-hint.err{border-color:#ff6b6b;color:#ffb1b1}
+.to-hint.err{display:block;border-color:#ff6b6b;color:#ffb1b1}
 .to-load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,5,4,.6);color:var(--white);font:600 13px Cairo,sans-serif;gap:10px}
 .to-spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--green);animation:tospin 1s linear infinite;margin:0 auto 8px}
 @keyframes tospin{to{transform:rotate(360deg)}}
