@@ -29,7 +29,7 @@
 @media(max-width:860px){
 #dress{padding:42px 0 38px}
 #dress .dr-grid{grid-template-columns:1fr;gap:16px}
-#dress .dr-canvas{max-height:480px;width:auto;height:480px}
+#dress .dr-canvas{max-height:480px;width:257px;height:480px}
 #dress .dr-stage{display:flex;justify-content:center}
 #dress .dr-list{display:flex;overflow-x:auto;gap:10px;padding-bottom:4px;scrollbar-width:none}
 #dress .dr-card{min-width:118px}
