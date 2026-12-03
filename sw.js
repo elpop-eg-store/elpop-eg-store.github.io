@@ -1,5 +1,5 @@
 /* ELPOP service worker: caches only ELPOP's own shell files. Everything else passes through. */
-var V = "elpop-v13";
+var V = "elpop-v14";
 var FILES = ["index.html", "styles.css", "app.js", "products.js", "extras.css", "extras.js", "effects.css", "effects.js", "i18n.css", "i18n.js", "hero2.css", "hero2.js", "tryon.css", "tryon.js", "nav2.js", "pages.css", "pages.js", "phase1.css", "phase1.js", "launch.css", "launch.js", "gate.css", "gate.js", "backend.css", "backend.js", "views.js", "manifest.webmanifest"];
 var base = self.registration.scope;
 self.addEventListener("install", function (e) {
