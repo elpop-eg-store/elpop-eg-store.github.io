@@ -46,3 +46,6 @@
 /* touch: bigger card button, always visible */
 @media(hover:none){.tryon-btn{padding:9px 14px;font-size:12px;opacity:1}}
 @media(max-width:640px){.tryon-btn{top:auto;bottom:52px}}
+
+/* error-state switch to AI photo mode */
+.to-goai{display:block;margin:10px auto 0;background:var(--green);color:#10140c;border:0;border-radius:999px;padding:10px 18px;font:800 13px Cairo,sans-serif;cursor:pointer}
