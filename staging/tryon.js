@@ -37,7 +37,7 @@ function watchView(){
 }
 function buildModal(){
   var back=document.createElement('div');back.className='to-back';
-  back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية بالكاميرا')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><div class="to-inner"><video autoplay playsinline muted></video><img class="to-gar" alt=""></div><div class="to-guide" hidden><svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="42" r="26"/><path d="M55 100 Q100 78 145 100 L156 190 Q100 206 44 190 Z"/></svg><span>'+T('قف في الإطار وخلي كتفك وجسمك يبقوا واضحين')+'</span></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الكاميرا...')+'</div></div><div class="to-hint" hidden>'+T('قف قدام الكاميرا وخلي جسمك يبان')+'</div></div><div class="to-name"></div></div>';
+  back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية بالكاميرا')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><div class="to-inner"><video autoplay playsinline muted></video></div><img class="to-gar" alt=""><div class="to-guide" hidden><svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="42" r="26"/><path d="M55 100 Q100 78 145 100 L156 190 Q100 206 44 190 Z"/></svg><span>'+T('قف في الإطار وخلي كتفك وجسمك يبقوا واضحين')+'</span></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الكاميرا...')+'</div></div><div class="to-hint" hidden>'+T('قف قدام الكاميرا وخلي جسمك يبان')+'</div></div><div class="to-name"></div></div>';
   back.addEventListener('click',function(e){
     if(e.target===back||e.target.closest('.to-x')){closeTryon();return}
     if(e.target.closest('.to-goai')){var tb=back.querySelector('.to-tabs');var ai=tb&&[...tb.querySelectorAll('button')].find(function(x){return /AI/.test(x.textContent)});if(ai)ai.click();}
@@ -116,6 +116,7 @@ function openTryon(src,name){
   });
 }
 function vis(p){return p&&(p.visibility==null||p.visibility>0.45)}
+function normAng(a){while(a>Math.PI/2)a-=Math.PI;while(a<-Math.PI/2)a+=Math.PI;return a}
 function tick(){
   if(!cur)return;
   raf=requestAnimationFrame(tick);
@@ -133,19 +134,34 @@ function tick(){
   cur.hint.hidden=true;if(guide)guide.hidden=true;
   var W=st.clientWidth,H=st.clientHeight,vw=v.videoWidth,vh=v.videoHeight;
   var sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc,ox=(W-dw)/2,oy=(H-dh)/2;
-  var lx=ox+lm[11].x*dw,ly=oy+lm[11].y*dh,rx=ox+lm[12].x*dw,ry=oy+lm[12].y*dh;
+  function PX(p){return W-(ox+p.x*dw)}
+  function PY(p){return oy+p.y*dh}
+  var lx=PX(lm[11]),ly=PY(lm[11]),rx=PX(lm[12]),ry=PY(lm[12]);
   var mx=(lx+rx)/2,my=(ly+ry)/2,d=Math.hypot(rx-lx,ry-ly);
-  var ang=Math.atan2(ry-ly,rx-lx);
-  if(ang>0.45)ang=0.45;if(ang<-0.45)ang=-0.45;
+  var ang=normAng(Math.atan2(ry-ly,rx-lx));
+  if(Math.abs(ang)<0.035)ang=0;
+  if(ang>0.15)ang=0.15;if(ang<-0.15)ang=-0.15;
   var torso=0;
-  if(vis(lm[23])&&vis(lm[24])){var hy=oy+((lm[23].y+lm[24].y)/2)*dh;torso=Math.max(0,hy-my)}
+  if(vis(lm[23])&&vis(lm[24])){var hy=(PY(lm[23])+PY(lm[24]))/2;torso=Math.max(0,hy-my)}
   var gw=gar.naturalWidth||1,gh=gar.naturalHeight||1;
-  var tw=d*2.35;
-  if(torso)tw=Math.max(tw,torso*1.30*(gw/gh));
+  var tw=d*1.85;
+  if(torso>0){tw=Math.min(tw,torso*1.30*(gw/gh));tw=Math.max(tw,d*1.15)}
   var th=tw*(gh/gw);
-  var cx=mx,cy=my+th*0.36;
+  var maxW=W*0.92,maxH=H*0.86;
+  if(th>maxH){th=maxH;tw=th*(gw/gh)}
+  if(tw>maxW){tw=maxW;th=tw*(gh/gw)}
+  if(tw<50){tw=50;th=tw*(gh/gw)}
+  var cx=mx,topY=my-th*0.07;
+  if(topY<-th*0.18)topY=-th*0.18;
+  if(topY>H*0.55)topY=H*0.55;
+  var cy=topY+th/2;
+  if(cx<tw*0.35)cx=tw*0.35;
+  if(cx>W-tw*0.35)cx=W-tw*0.35;
   if(!S.on){S.x=cx;S.y=cy;S.w=tw;S.h=th;S.a=ang;S.on=true}
-  else{S.x+=(cx-S.x)*0.3;S.y+=(cy-S.y)*0.3;S.w+=(tw-S.w)*0.3;S.h+=(th-S.h)*0.3;S.a+=(ang-S.a)*0.25}
+  else{S.x+=(cx-S.x)*0.3;S.y+=(cy-S.y)*0.3;S.w+=(tw-S.w)*0.3;S.h+=(th-S.h)*0.3;S.a+=(ang-S.a)*0.18}
+  if(S.w>maxW)S.w=maxW;
+  if(S.h>maxH)S.h=maxH;
+  if(S.a>0.15)S.a=0.15;if(S.a<-0.15)S.a=-0.15;
   gar.style.width=S.w+'px';gar.style.height=S.h+'px';
   gar.style.transform='translate('+(S.x-S.w/2)+'px,'+(S.y-S.h/2)+'px) rotate('+S.a.toFixed(3)+'rad)';
   gar.style.opacity='0.94';
