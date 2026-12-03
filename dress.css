@@ -1,0 +1,36 @@
+/* ELPOP dress-up room (2026-12-04). Dark theme, site vars only. */
+#dress{position:relative;padding:60px 0 56px;background:linear-gradient(180deg,#070a08,#0a0d0b)}
+#dress[hidden]{display:none!important}
+#dress .dr-head{text-align:center;margin-bottom:18px}
+#dress .dr-head h2{margin:6px 0 4px;font-size:clamp(24px,3.4vw,34px)}
+#dress .dr-head p{margin:0;color:var(--muted);font-size:12.5px}
+#dress .dr-fig{display:flex;gap:10px;justify-content:center;margin:0 0 22px}
+#dress .dr-fbtn{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;padding:10px 6px 9px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:18px;color:#dfe5e0;font-size:12px;font-weight:800;transition:.2s;cursor:pointer}
+#dress .dr-fbtn svg{width:34px;height:42px;fill:currentColor;opacity:.9}
+#dress .dr-fbtn:hover{border-color:#b7ff3966}
+#dress .dr-fbtn.on{background:var(--white);color:#0b0f0a;border-color:var(--white)}
+#dress .dr-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:26px;max-width:960px;margin:auto;align-items:start}
+#dress .dr-stage{position:relative;border:1px solid var(--line);border-radius:26px;background:radial-gradient(70% 55% at 50% 38%,rgba(183,255,57,.10),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));padding:12px}
+#dress .dr-canvas{position:relative;width:100%;aspect-ratio:300/560;max-height:560px;margin:auto}
+#dress .dr-canvas svg{position:absolute;inset:0;width:100%;height:100%}
+#dress .dr-g{position:absolute;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));transition:opacity .25s}
+#dress .dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+#dress .dr-card{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.045);backdrop-filter:blur(12px);border-radius:16px;padding:8px;text-align:center;color:inherit;cursor:pointer;transition:.2s}
+#dress .dr-card:hover{transform:translateY(-3px);border-color:#b7ff3955}
+#dress .dr-card.worn{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+#dress .dr-card img{width:100%;height:110px;object-fit:cover;border-radius:11px;display:block}
+#dress .dr-card b{display:block;font-size:11px;margin:7px 2px 2px;line-height:1.45;font-weight:800}
+#dress .dr-card small{display:block;font-size:10px;color:var(--muted);direction:ltr;font-family:Manrope,sans-serif}
+#dress .dr-tag{position:absolute;top:12px;inset-inline-start:12px;background:rgba(8,10,9,.78);border:1px solid var(--line);border-radius:999px;font-size:9px;padding:3px 8px;color:var(--green);font-weight:900}
+#dress .dr-tag.no{color:#c9b27a}
+#dress .dr-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+#dress .dr-msg{min-height:20px;font-size:11.5px;color:#c9d3cc;line-height:1.8;margin:12px 0 0}
+#dress .dr-note{margin:16px auto 0;text-align:center;color:#7f8a82;font-size:10.5px;max-width:560px;line-height:1.9}
+@media(max-width:860px){
+#dress{padding:42px 0 38px}
+#dress .dr-grid{grid-template-columns:1fr;gap:16px}
+#dress .dr-canvas{max-height:480px;width:auto;height:480px}
+#dress .dr-stage{display:flex;justify-content:center}
+#dress .dr-list{display:flex;overflow-x:auto;gap:10px;padding-bottom:4px;scrollbar-width:none}
+#dress .dr-card{min-width:118px}
+}
