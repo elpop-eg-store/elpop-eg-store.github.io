@@ -44,7 +44,7 @@ function prep(p){
   });return cache[k];
 }
 function body(f){
-  var g='#1b221d',st='rgba(183,255,57,.28)',cx=150;
+  var g='#2f3832',st='rgba(255,255,255,.10)',cx=150;
   var t='<g transform="translate(150,540) scale('+f.s+') translate(-150,-540)" fill="'+g+'" stroke="'+st+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">';
   t+='<circle cx="'+cx+'" cy="'+(f.yS-f.hr-22)+'" r="'+f.hr+'"/>';
   t+='<rect x="'+(cx-9)+'" y="'+(f.yS-26)+'" width="18" height="30" rx="8"/>';
@@ -53,15 +53,15 @@ function body(f){
     t+='<line x1="'+(cx+d*f.hp*.5)+'" y1="'+(f.yH-6)+'" x2="'+(cx+d*f.hp*.46)+'" y2="'+(f.yF-14)+'" stroke-width="38" stroke="'+g+'"/>';
     t+='<ellipse cx="'+(cx+d*f.hp*.46)+'" cy="'+(f.yF-4)+'" rx="22" ry="9"/>';
   });
-  t+='<path d="M'+(cx-f.sh)+','+f.yS+' L'+(cx+f.sh)+','+f.yS+' L'+(cx+f.wa)+','+f.yW+' L'+(cx+f.hp)+','+f.yH+' L'+(cx-f.hp)+','+f.yH+' L'+(cx-f.wa)+','+f.yW+' Z" stroke-width="14"/>';
+  t+='<path d="M'+(cx-f.sh)+','+f.yS+' L'+(cx+f.sh)+','+f.yS+' L'+(cx+f.wa)+','+f.yW+' L'+(cx+f.hp)+','+f.yH+' L'+(cx-f.hp)+','+f.yH+' L'+(cx-f.wa)+','+f.yW+' Z" stroke-width="14" stroke="'+g+'"/>';
   return t+'</g>';
 }
 function X(f,x){return 150+(x-150)*f.s}
 function Y(f,y){return 540+(y-540)*f.s}
 function place(f,slot,g){
   var W=300,H=560,w,h,x,y;
-  if(slot==='top'){w=2*f.sh*1.42*f.s;h=w/g.ar;var maxh=(f.yH-f.yS+60)*f.s;if(h>maxh){h=maxh;w=h*g.ar}x=150-w/2;y=Y(f,f.yS-14)}
-  else{h=(f.yF-f.yW+6)*f.s;w=h*g.ar;var maxw=2*f.hp*1.75*f.s;if(w>maxw){w=maxw;h=w/g.ar}x=150-w/2;y=Y(f,f.yW-6)}
+  if(slot==='top'){w=2*f.sh*1.2*f.s;h=w/g.ar;var maxh=(f.yH-f.yS+60)*f.s;if(h>maxh){h=maxh;w=h*g.ar}x=150-w/2;y=Y(f,f.yS-14)}
+  else{h=(f.yF-f.yW-34)*f.s;w=h*g.ar;var maxw=2*f.hp*1.5*f.s;if(w>maxw){w=maxw;h=w/g.ar}x=150-w/2;y=Y(f,f.yW-6)}
   return 'left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%;'+(slot==='bottom'?'z-index:1':'z-index:2');
 }
 var ICON={man:'<svg viewBox="0 0 24 30"><circle cx="12" cy="5" r="3.6"/><path d="M5 11h14l-1.5 9h-2.5l-.5 9h-5l-.5-9H6.5z"/></svg>',
