@@ -28,7 +28,8 @@
 #dress .dr-note{margin:16px auto 0;text-align:center;color:#7f8a82;font-size:10.5px;max-width:560px;line-height:1.9}
 @media(max-width:860px){
 #dress{padding:42px 0 38px}
-#dress .dr-grid{grid-template-columns:1fr;gap:16px}
+#dress .dr-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+#dress .dr-grid>div{min-width:0}
 #dress .dr-canvas{max-height:480px;width:257px;height:480px}
 #dress .dr-stage{display:flex;justify-content:center}
 #dress .dr-list{display:flex;overflow-x:auto;gap:10px;padding-bottom:4px;scrollbar-width:none}
