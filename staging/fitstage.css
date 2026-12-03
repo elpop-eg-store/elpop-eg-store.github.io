@@ -1,0 +1,44 @@
+/* ELPOP fitting stage (2026-12-04): spatial carousel band inspired by the reference video. Dark theme, site vars only. */
+#fit{position:relative;padding:64px 0 56px;overflow:hidden}
+#fit .fit-bg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(183,255,57,.10),transparent 60%),linear-gradient(180deg,#0a0d0b,#070a08)}
+#fit .fit-word{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+#fit .fit-word b{font:900 clamp(120px,26vw,340px)/1 Manrope,sans-serif;letter-spacing:-.06em;color:rgba(255,255,255,.045);direction:ltr;user-select:none}
+#fit .fit-in{position:relative;z-index:1}
+#fit .fit-head{text-align:center;margin-bottom:6px}
+#fit .fit-head h2{margin:6px 0 4px;font-size:clamp(24px,3.4vw,34px)}
+#fit .fit-head p{margin:0;color:var(--muted);font-size:12.5px}
+#fit .fit-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+#fit .fit-pill{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#dfe5e0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;transition:.2s}
+#fit .fit-pill:hover{border-color:#b7ff3966;color:var(--green)}
+#fit .fit-pill.on{background:var(--white);border-color:var(--white);color:#0b0f0a}
+#fit .fit-stagewrap{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:14px;align-items:center;max-width:1040px;margin:auto}
+#fit .fit-col{display:flex;flex-direction:column;gap:12px}
+#fit .fit-card{border:1px solid var(--line);background:rgba(255,255,255,.045);backdrop-filter:blur(14px);border-radius:16px;padding:8px;text-align:center;transition:.28s;opacity:.72;cursor:pointer;color:inherit}
+#fit .fit-card:hover{opacity:1;transform:translateY(-3px);border-color:#b7ff3955}
+#fit .fit-card img{width:100%;height:96px;object-fit:cover;border-radius:11px;display:block}
+#fit .fit-card b{display:block;font-size:10.5px;margin:7px 2px 2px;line-height:1.45;font-weight:800}
+#fit .fit-card small{display:block;font-size:10px;color:var(--muted);direction:ltr;font-family:Manrope,sans-serif}
+#fit .fit-stage{position:relative;border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(18px);padding:14px;min-height:420px;display:grid;place-items:center;overflow:hidden}
+#fit .fit-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 40%,rgba(183,255,57,.10),transparent 70%);pointer-events:none}
+#fit .fit-stage img{position:relative;max-width:100%;max-height:380px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 26px 50px rgba(0,0,0,.55));transition:opacity .25s}
+#fit .fit-badge{position:absolute;top:10px;inset-inline-start:10px;background:rgba(8,10,9,.6);border:1px solid var(--line);color:var(--green);border-radius:999px;padding:5px 11px;font-size:10px;font-weight:900}
+#fit .fit-bar{position:relative;z-index:2;display:flex;align-items:center;gap:14px;max-width:660px;margin:18px auto 0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(12,16,13,.72);backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+#fit .fit-bar img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex:0 0 auto}
+#fit .fit-meta{min-width:0;flex:1}
+#fit .fit-meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fit .fit-meta small{display:block;font-size:11px;color:var(--muted);margin-top:2px;direction:ltr;text-align:start}
+#fit .fit-bar .btn{padding:10px 16px;font-size:11.5px;white-space:nowrap}
+#fit .fit-note{margin:14px auto 0;text-align:center;color:#7f8a82;font-size:10.5px;max-width:520px;line-height:1.9}
+#fit .fit-strip{display:none}
+@media(max-width:860px){
+#fit{padding:44px 0 40px}
+#fit .fit-stagewrap{grid-template-columns:1fr}
+#fit .fit-col{display:none}
+#fit .fit-stage{min-height:340px}
+#fit .fit-stage img{max-height:300px}
+#fit .fit-strip{display:flex;gap:9px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+#fit .fit-strip .fit-card{min-width:104px;opacity:.9}
+#fit .fit-strip .fit-card img{height:74px}
+#fit .fit-bar{border-radius:20px;flex-wrap:wrap;justify-content:center}
+#fit .fit-meta{text-align:center;flex-basis:100%}
+}
