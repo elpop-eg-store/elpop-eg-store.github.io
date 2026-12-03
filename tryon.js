@@ -38,7 +38,10 @@ function watchView(){
 function buildModal(){
   var back=document.createElement('div');back.className='to-back';
   back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية بالكاميرا')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><div class="to-inner"><video autoplay playsinline muted></video><img class="to-gar" alt=""></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الكاميرا...')+'</div></div><div class="to-hint" hidden>'+T('قف قدام الكاميرا وخلي جسمك يبان')+'</div></div><div class="to-name"></div></div>';
-  back.addEventListener('click',function(e){if(e.target===back||e.target.closest('.to-x'))closeTryon()});
+  back.addEventListener('click',function(e){
+    if(e.target===back||e.target.closest('.to-x')){closeTryon();return}
+    if(e.target.closest('.to-goai')){var tb=back.querySelector('.to-tabs');var ai=tb&&[...tb.querySelectorAll('button')].find(function(x){return /AI/.test(x.textContent)});if(ai)ai.click();}
+  });
   document.body.appendChild(back);
   return back;
 }
@@ -54,14 +57,16 @@ function prepGarment(src,cb){
   im.onerror=function(){cb(src)};
   im.src=src;
 }
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},ms)})])}
 function ensurePose(){
   if(landmarker)return Promise.resolve(landmarker);
   if(posePromise)return posePromise;
   posePromise=import(VISION+'/+esm').then(function(vis){
     return vis.FilesetResolver.forVisionTasks(VISION+'/wasm').then(function(files){
-      return vis.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+      function make(del){return vis.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:del},runningMode:'VIDEO',numPoses:1})}
+      return make('GPU').catch(function(){return make('CPU')});
     });
-  }).then(function(l){landmarker=l;return l});
+  }).then(function(l){landmarker=l;return l}).catch(function(e){posePromise=null;throw e});
   return posePromise;
 }
 function openTryon(src,name){
@@ -76,14 +81,15 @@ function openTryon(src,name){
   prepGarment(src,function(u){gar.src=u});
   cur={video:video,gar:gar,hint:hint,stage:stage,back:back};
   S.on=false;
-  Promise.all([ensurePose(),navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false})])
+  Promise.all([withTimeout(ensurePose(),45000),withTimeout(navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false}),15000)])
   .then(function(r){
     if(!cur||cur.back!==back)return;
     stream=r[1];video.srcObject=stream;
-    return video.play().then(function(){load.hidden=false;load.firstElementChild.lastChild.textContent=T('بنجهز التتبع...');setTimeout(function(){if(cur&&cur.back===back)load.hidden=true},400);tick();});
+    return withTimeout(video.play(),6000).catch(function(){}).then(function(){load.hidden=false;load.firstElementChild.lastChild.textContent=T('بنجهز التتبع...');setTimeout(function(){if(cur&&cur.back===back)load.hidden=true},400);tick();});
   }).catch(function(err){
     load.hidden=true;hint.hidden=false;hint.classList.add('err');
-    hint.textContent=(err&&(err.name==='NotAllowedError'||err.name==='NotFoundError'||err.name==='NotReadableError'))?T('الكاميرا مش متاحة - اسمح بالوصول من إعدادات المتصفح'):T('حصلت مشكلة في تحميل التجربة - جرب تاني');
+    var msg=(err&&(err.name==='NotAllowedError'||err.name==='NotFoundError'||err.name==='NotReadableError'))?T('الكاميرا مش متاحة - اسمح بالوصول من إعدادات المتصفح'):T('التحميل خد وقت طويل - اتأكد من النت وجرب تاني');
+    hint.innerHTML=msg+' <button type="button" class="to-goai">'+T('جرب صورة AI بدل الكاميرا')+'</button>';
   });
 }
 function tick(){
