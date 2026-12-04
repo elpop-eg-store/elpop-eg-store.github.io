@@ -1,4 +1,4 @@
-/* ELPOP try-on hero (2026-12-04). Real product list; flat photos are cut out in the browser and worn on a drawn mannequin. */
+/* ELPOP try-on hero (2026-12-04). Real product list; flat photos are cut out in the browser and worn on a real person photo (Pexels). */
 (function(){
 var sec=document.getElementById('tryhero');if(!sec)return;
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,25 +29,26 @@ function prep(p){return new Promise(function(res){var kd=kind(p);if(!kd){res(nul
   im.onload=function(){var s=Math.min(1,360/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);var r=null;try{r=cut(c)}catch(e){}res(r?{p:p,kind:kd,url:r.url,ar:r.ar}:null)};
   im.onerror=function(){res(null)};im.src=p.img})}
-function bodySvg(){var f=F,g='#2f3832',st='rgba(255,255,255,.10)',cx=150;
-  var t='<svg viewBox="0 0 300 560" aria-hidden="true"><g fill="'+g+'" stroke="'+st+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">';
-  t+='<circle cx="150" cy="'+(f.yS-f.hr-22)+'" r="'+f.hr+'"/><rect x="141" y="'+(f.yS-26)+'" width="18" height="30" rx="8"/>';
-  [-1,1].forEach(function(d){
-    t+='<line x1="'+(cx+d*(f.sh-4))+'" y1="'+(f.yS+10)+'" x2="'+(cx+d*(f.sh+16))+'" y2="'+(f.yH+16)+'" stroke-width="22" stroke="'+g+'"/>';
-    t+='<line x1="'+(cx+d*f.hp*.5)+'" y1="'+(f.yH-6)+'" x2="'+(cx+d*f.hp*.46)+'" y2="'+(f.yF-14)+'" stroke-width="38" stroke="'+g+'"/>';
-    t+='<ellipse cx="'+(cx+d*f.hp*.46)+'" cy="'+(f.yF-4)+'" rx="22" ry="9"/>'});
-  t+='<path d="M'+(cx-f.sh)+','+f.yS+' L'+(cx+f.sh)+','+f.yS+' L'+(cx+f.wa)+','+f.yW+' L'+(cx+f.hp)+','+f.yH+' L'+(cx-f.hp)+','+f.yH+' L'+(cx-f.wa)+','+f.yW+' Z" stroke-width="14" stroke="'+g+'"/></g></svg>';return t}
-function gbox(kd,ar){var f=F,w,h,x,y;
-  if(kd==='top'){w=2*f.sh*1.2;h=w/ar;var mh=f.yH-f.yS+60;if(h>mh){h=mh;w=h*ar}x=150-w/2;y=f.yS-14}
-  else{h=f.yF-f.yW-34;w=h*ar;var mw=2*f.hp*1.5;if(w>mw){w=mw;h=w/ar}x=150-w/2;y=f.yW-6}
-  return {x:x,y:y,w:w,h:h}}
+var PH={
+ man:{id:'8159073',who:'Nyara Aquino',dw:900,dh:900,x0:199,y0:0,cw:482,ch:900,top:{cx:438,y:182,w:272,h:320},bot:{cx:445,y:428,h:370,w:215}},
+ woman:{id:'17745197',who:'Dmitriy Steinke',dw:875,dh:1313,x0:209,y0:330,cw:482,ch:900,top:{cx:452,y:532,w:218,h:210},bot:{cx:452,y:700,h:400,w:165}},
+ kid:{id:'14571337',who:'Vika Glitter',dw:876,dh:1312,x0:156,y0:140,cw:568,ch:1060,top:{cx:455,y:322,w:232,h:340},bot:{cx:445,y:650,h:430,w:190}}
+};
+function phUrl(k){return 'https://images.pexels.com/photos/'+PH[k].id+'/pexels-photo-'+PH[k].id+'.jpeg?auto=compress&cs=tinysrgb&w=900'}
+function phHtml(k){var f=PH[k];return '<div class="ph"><img alt="" draggable="false" src="'+phUrl(k)+'" style="width:'+(f.dw/f.cw*100)+'%;height:'+(f.dh/f.ch*100)+'%;left:'+(-f.x0/f.cw*100)+'%;top:'+(-f.y0/f.ch*100)+'%"></div>'}
+function gboxP(k,slot,ar){var f=PH[k],b=f[slot==='top'?'top':'bot'],w,h;
+ if(slot==='top'){w=b.w;h=w/ar;if(h>b.h){h=b.h;w=h*ar}}else{h=b.h;w=h*ar;if(w>b.w){w=b.w;h=w/ar}}
+ return {x:(b.cx-w/2-f.x0)/f.cw*300,y:(b.y-f.y0)/f.ch*560,w:w/f.cw*300,h:h/f.ch*560}}
+
+function bodySvg(){return phHtml('man')}
+function gbox(kd,ar){return gboxP('man',kd,ar)}
 var ARW='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 8H3M7 4L3 8l4 4"/></svg>';
 var items=[],cur=0,busy=false,queued=null,timer=0,holdUntil=0,L={},els={};
 function build(){
   sec.innerHTML='<div class="th-fig">'+bodySvg()+'</div><div class="th-copy"><span class="th-eye">جرّب القطعة عليه</span><div class="th-mask th-tm"><h2 class="th-title"></h2></div><div class="th-mask th-pm"><div class="th-price"></div></div><a class="th-shop" href="#shop">تسوق دلوقتي '+ARW+'</a></div>'
   +'<div class="th-rail"></div><div class="th-dashes"></div>'
   +'<div class="th-pill"><img alt=""><div class="th-meta"><b></b><small></small></div><div class="th-pp"></div><button type="button" class="th-add">أضف للسلة</button></div>'
-  +'<div class="th-hint">اسحب لتتصفح</div><p class="th-note">المجسم مرسوم والصور عينات تجريبية، مش منتجات ELPOP الحقيقية.</p><div class="th-tiles"></div>';
+  +'<div class="th-hint">اسحب لتتصفح</div><p class="th-note">صورة الشخص من Pexels والتلبيس تقريبي والقطع عينات تجريبية، مش منتجات ELPOP الحقيقية. <a class="th-cr" href="https://www.pexels.com/photo/8159073/" target="_blank" rel="noopener">Photo: Nyara Aquino / Pexels</a></p><div class="th-tiles"></div>';
   els.fig=sec.querySelector('.th-fig');els.copy=sec.querySelector('.th-copy');els.eye=sec.querySelector('.th-eye');
   els.tm=sec.querySelector('.th-tm');els.pm=sec.querySelector('.th-pm');els.title=sec.querySelector('.th-title');els.price=sec.querySelector('.th-price');els.shop=sec.querySelector('.th-shop');
   els.rail=sec.querySelector('.th-rail');els.dashes=sec.querySelector('.th-dashes');els.pill=sec.querySelector('.th-pill');els.pimg=els.pill.querySelector('img');
