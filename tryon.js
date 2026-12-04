@@ -1,4 +1,4 @@
-/* ELPOP virtual fitting room: live camera try-on preview (on-device MediaPipe pose; no photo leaves the device). Approximate 2D overlay, labeled as such. */
+/* ELPOP virtual fitting room: photo try-on preview (customer picks a photo from gallery/files; no live camera) (on-device MediaPipe pose; no photo leaves the device). Approximate 2D overlay, labeled as such. */
 (function(){
 var VISION='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 var MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -13,7 +13,7 @@ function inject(){
     var b=document.createElement('button');
     b.className='tryon-btn';b.type='button';
     b.innerHTML=svg()+'<span>'+T('جربها')+'</span>';
-    b.setAttribute('aria-label',T('جربها بالكاميرا'));
+    b.setAttribute('aria-label',T('جربها على صورتك'));
     b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.openTryon(img.currentSrc||img.src,img.alt||'');});
     ph.appendChild(b);
   });
@@ -37,7 +37,7 @@ function watchView(){
 }
 function buildModal(){
   var back=document.createElement('div');back.className='to-back';
-  back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية بالكاميرا')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><div class="to-inner"><video autoplay playsinline muted></video></div><img class="to-gar" alt=""><div class="to-guide" hidden><svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="42" r="26"/><path d="M55 100 Q100 78 145 100 L156 190 Q100 206 44 190 Z"/></svg><span>'+T('قف في الإطار وخلي كتفك وجسمك يبقوا واضحين')+'</span></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الكاميرا...')+'</div></div><div class="to-hint" hidden>'+T('قف قدام الكاميرا وخلي جسمك يبان')+'</div></div><div class="to-name"></div></div>';
+  back.innerHTML='<div class="to-modal"><div class="to-head"><b>'+T('غرفة القياس')+'</b><span class="to-note">'+T('معاينة تقريبية على صورتك')+'</span><button class="to-x" aria-label="إغلاق">×</button></div><div class="to-stage"><img class="to-photo" alt="" hidden><img class="to-gar" alt=""><div class="to-guide" hidden><svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="42" r="26"/><path d="M55 100 Q100 78 145 100 L156 190 Q100 206 44 190 Z"/></svg><span>'+T('اختار صورة واضحة ليك واقف وكتفك باين')+'</span></div><div class="to-load" hidden><div><div class="to-spin"></div>'+T('بنجهز الأداة...')+'</div></div><div class="to-hint" hidden>'+T('مش قادرين نلاقي كتفك في الصورة - جرب صورة تانية وانت واقف ووشك وكتفك باينين')+'</div></div><div class="to-pick"><button type="button" class="to-pickbtn">'+T('اختار صورة من المعرض')+'</button><input type="file" accept="image/*" hidden></div><div class="to-name"></div></div>';
   back.addEventListener('click',function(e){
     if(e.target===back||e.target.closest('.to-x')){closeTryon();return}
   });
@@ -85,7 +85,7 @@ function ensurePose(){
   if(posePromise)return posePromise;
   posePromise=import(VISION+'/+esm').then(function(vis){
     return vis.FilesetResolver.forVisionTasks(VISION+'/wasm').then(function(files){
-      function make(del){return vis.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:del},runningMode:'VIDEO',numPoses:1})}
+      function make(del){return vis.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:del},runningMode:'IMAGE',numPoses:1})}
       return make('GPU').catch(function(){return make('CPU')});
     });
   }).then(function(l){landmarker=l;return l}).catch(function(e){posePromise=null;throw e});
@@ -98,42 +98,44 @@ function openTryon(src,name){
   modal.querySelector('.to-name').textContent=name;
   back.classList.add('open');
   document.body.style.overflow='hidden';
-  var video=modal.querySelector('video'),gar=modal.querySelector('.to-gar'),hint=modal.querySelector('.to-hint'),load=modal.querySelector('.to-load'),stage=modal.querySelector('.to-stage');
-  load.hidden=false;hint.hidden=true;hint.classList.remove('err');gar.style.opacity='0';
+  var photo=modal.querySelector('.to-photo'),gar=modal.querySelector('.to-gar'),hint=modal.querySelector('.to-hint'),load=modal.querySelector('.to-load'),stage=modal.querySelector('.to-stage'),inp=modal.querySelector('input[type=file]'),pb=modal.querySelector('.to-pickbtn');
+  load.hidden=true;hint.hidden=false;hint.classList.remove('err');hint.textContent=T('اختار صورة ليك من المعرض (واقف وكتفك باين) وهنجرب عليها القطعة');gar.style.opacity='0';photo.hidden=true;photo.removeAttribute('src');
   prepGarment(src,function(u){gar.src=u});
-  cur={video:video,gar:gar,hint:hint,stage:stage,back:back};
+  cur={photo:photo,gar:gar,hint:hint,stage:stage,back:back,load:load};
   S.on=false;
-  Promise.all([withTimeout(ensurePose(),45000),withTimeout(navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false}),15000)])
-  .then(function(r){
-    if(!cur||cur.back!==back)return;
-    stream=r[1];video.srcObject=stream;
-    return withTimeout(video.play(),6000).catch(function(){}).then(function(){load.hidden=false;load.firstElementChild.lastChild.textContent=T('بنجهز التتبع...');setTimeout(function(){if(cur&&cur.back===back)load.hidden=true},400);tick();});
-  }).catch(function(err){
-    load.hidden=true;hint.hidden=false;hint.classList.add('err');var g=back.querySelector('.to-guide');if(g)g.hidden=true;
-    var msg=(err&&(err.name==='NotAllowedError'||err.name==='NotFoundError'||err.name==='NotReadableError'))?T('الكاميرا مش متاحة - اسمح بالوصول من إعدادات المتصفح'):T('التحميل خد وقت طويل - اتأكد من النت وجرب تاني');
-    hint.textContent=msg+'. '+T('جرب تفتح الموقع تاني أو من متصفح تاني');
-  });
+  var guide=stage.querySelector('.to-guide');if(guide)guide.hidden=true;
+  inp.value='';
+  pb.onclick=function(){inp.click()};
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var me=cur;gar.style.opacity='0';hint.hidden=true;hint.classList.remove('err');load.hidden=false;
+    var url=URL.createObjectURL(f);
+    photo.onload=function(){
+      photo.hidden=false;
+      withTimeout(ensurePose(),45000).then(function(){if(cur!==me)return;place()}).catch(function(err){
+        load.hidden=true;hint.hidden=false;hint.classList.add('err');hint.textContent=T('التحميل خد وقت طويل - اتأكد من النت وجرب تاني')});
+    };
+    photo.onerror=function(){load.hidden=true;hint.hidden=false;hint.classList.add('err');hint.textContent=T('الصورة دي مش مدعومة - اختار صورة JPG أو PNG')};
+    photo.src=url;
+  };
 }
 function vis(p){return p&&(p.visibility==null||p.visibility>0.45)}
 function normAng(a){while(a>Math.PI/2)a-=Math.PI;while(a<-Math.PI/2)a+=Math.PI;return a}
-function tick(){
-  if(!cur)return;
-  raf=requestAnimationFrame(tick);
-  var v=cur.video,st=cur.stage,gar=cur.gar;
-  var guide=st.querySelector('.to-guide');
-  if(!landmarker||v.readyState<2||!v.videoWidth)return;
-  var res;try{res=landmarker.detectForVideo(v,performance.now())}catch(e){return}
+function place(){
+  if(!cur||!landmarker)return;
+  var v=cur.photo,st=cur.stage,gar=cur.gar;
+  var res;try{res=landmarker.detect(v)}catch(e){res=null}
+  cur.load.hidden=true;
   var lm=res&&res.landmarks&&res.landmarks[0];
   var okS=lm&&vis(lm[11])&&vis(lm[12]);
   if(!okS){
-    if(!cur.hint.classList.contains('err')){cur.hint.hidden=false;cur.hint.textContent=T('قف قدام الكاميرا وخلي جسمك يبان')}
-    if(guide)guide.hidden=false;
-    gar.style.opacity='0';S.on=false;return
+    cur.hint.hidden=false;cur.hint.classList.add('err');cur.hint.textContent=T('مش قادرين نلاقي كتفك في الصورة - جرب صورة تانية وانت واقف ووشك وكتفك باينين');
+    gar.style.opacity='0';return
   }
-  cur.hint.hidden=true;if(guide)guide.hidden=true;
-  var W=st.clientWidth,H=st.clientHeight,vw=v.videoWidth,vh=v.videoHeight;
-  var sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc,ox=(W-dw)/2,oy=(H-dh)/2;
-  function PX(p){return W-(ox+p.x*dw)}
+  cur.hint.hidden=false;cur.hint.classList.remove('err');cur.hint.textContent=T('معاينة تقريبية - المقاس الحقيقي ممكن يختلف');
+  var W=st.clientWidth,H=st.clientHeight,vw=v.naturalWidth,vh=v.naturalHeight;
+  var sc=Math.min(W/vw,H/vh),dw=vw*sc,dh=vh*sc,ox=(W-dw)/2,oy=(H-dh)/2;
+  function PX(p){return ox+p.x*dw}
   function PY(p){return oy+p.y*dh}
   var lx=PX(lm[11]),ly=PY(lm[11]),rx=PX(lm[12]),ry=PY(lm[12]);
   var mx=(lx+rx)/2,my=(ly+ry)/2,d=Math.hypot(rx-lx,ry-ly);
@@ -156,16 +158,11 @@ function tick(){
   var cy=topY+th/2;
   if(cx<tw*0.35)cx=tw*0.35;
   if(cx>W-tw*0.35)cx=W-tw*0.35;
-  if(!S.on){S.x=cx;S.y=cy;S.w=tw;S.h=th;S.a=ang;S.on=true}
-  else{S.x+=(cx-S.x)*0.3;S.y+=(cy-S.y)*0.3;S.w+=(tw-S.w)*0.3;S.h+=(th-S.h)*0.3;S.a+=(ang-S.a)*0.18}
-  if(S.w>maxW)S.w=maxW;
-  if(S.h>maxH)S.h=maxH;
-  if(S.a>0.15)S.a=0.15;if(S.a<-0.15)S.a=-0.15;
-  gar.style.width=S.w+'px';gar.style.height=S.h+'px';
-  gar.style.transform='translate('+(S.x-S.w/2)+'px,'+(S.y-S.h/2)+'px) rotate('+S.a.toFixed(3)+'rad)';
+  gar.style.width=tw+'px';gar.style.height=th+'px';
+  gar.style.transform='translate('+(cx-tw/2)+'px,'+(cy-th/2)+'px) rotate('+ang.toFixed(3)+'rad)';
   gar.style.opacity='0.94';
 }
-function stopCam(){if(raf)cancelAnimationFrame(raf);raf=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+function stopCam(){var ph=cur&&cur.photo;if(ph&&ph.src&&ph.src.indexOf('blob:')===0)URL.revokeObjectURL(ph.src);if(raf)cancelAnimationFrame(raf);raf=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
 function closeTryon(){stopCam();cur=null;var back=document.querySelector('.to-back');if(back)back.classList.remove('open');document.body.style.overflow=''}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeTryon()});
 window.openTryon=openTryon;window.closeTryon=closeTryon;
