@@ -28,7 +28,7 @@
   var dock = $(".dock"), pill = dock && $(".pill", dock);
   function mark(p) {
     var i = order.indexOf(p); if (!pill || i < 0) return;
-    pill.style.right = "calc(7px + " + i + " * (100% - 14px) / 6)";
+    pill.style.right = "calc(7px + " + i + " * (100% - 14px) / 5)";
     $$("button", dock).forEach(function (b, j) { b.classList.toggle("on", j === i); });
   }
   function go(p, push) {
@@ -55,7 +55,7 @@
     var b = e.target.closest("button[data-k]"); if (!b) return;
     e.stopPropagation(); e.preventDefault();
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
-    var k = b.getAttribute("data-k"); if (k === "try") { location.href = "try.html"; return; } go(k === "menu" ? "more" : k);
+    var k = b.getAttribute("data-k"); go(k === "menu" ? "more" : k);
   }, true);
   /* in-page links */
   document.addEventListener("click", function (e) {
