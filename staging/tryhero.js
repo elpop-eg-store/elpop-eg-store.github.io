@@ -30,9 +30,9 @@ function prep(p){return new Promise(function(res){var kd=kind(p);if(!kd){res(nul
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);var r=null;try{r=cut(c)}catch(e){}res(r?{p:p,kind:kd,url:r.url,ar:r.ar}:null)};
   im.onerror=function(){res(null)};im.src=p.img})}
 var PH={
- man:{id:'8159073',who:'Nyara Aquino',dw:900,dh:900,x0:199,y0:0,cw:482,ch:900,top:{cx:438,y:178,w:300,h:340},bot:{cx:445,y:425,h:380,w:270}},
- woman:{id:'17745197',who:'Dmitriy Steinke',dw:875,dh:1313,x0:209,y0:330,cw:482,ch:900,top:{cx:452,y:530,w:250,h:230},bot:{cx:452,y:695,h:420,w:200}},
- kid:{id:'14571337',who:'Vika Glitter',dw:876,dh:1312,x0:156,y0:140,cw:568,ch:1060,top:{cx:455,y:322,w:250,h:350},bot:{cx:445,y:645,h:450,w:230}}
+ man:{id:'8159073',who:'Nyara Aquino',dw:900,dh:900,x0:199,y0:0,cw:482,ch:900,top:{cx:438,y:182,w:272,h:320},bot:{cx:445,y:428,h:370,w:215}},
+ woman:{id:'17745197',who:'Dmitriy Steinke',dw:875,dh:1313,x0:209,y0:330,cw:482,ch:900,top:{cx:452,y:532,w:218,h:210},bot:{cx:452,y:700,h:400,w:165}},
+ kid:{id:'14571337',who:'Vika Glitter',dw:876,dh:1312,x0:156,y0:140,cw:568,ch:1060,top:{cx:455,y:322,w:232,h:340},bot:{cx:445,y:650,h:430,w:190}}
 };
 function phUrl(k){return 'https://images.pexels.com/photos/'+PH[k].id+'/pexels-photo-'+PH[k].id+'.jpeg?auto=compress&cs=tinysrgb&w=900'}
 function phHtml(k){var f=PH[k];return '<div class="ph"><img alt="" draggable="false" src="'+phUrl(k)+'" style="width:'+(f.dw/f.cw*100)+'%;height:'+(f.dh/f.ch*100)+'%;left:'+(-f.x0/f.cw*100)+'%;top:'+(-f.y0/f.ch*100)+'%"></div>'}
