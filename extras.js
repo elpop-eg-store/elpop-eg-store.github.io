@@ -16,13 +16,14 @@
     { k: "shop", t: "المتجر", d: '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 016 0"/>', f: function () { var s = $("#shop"); if (s) s.scrollIntoView({ behavior: RM ? "auto" : "smooth" }); } },
     { k: "reel", t: "فيديو", d: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>', f: function () { var s = $("#reel"); if (s) s.scrollIntoView({ behavior: RM ? "auto" : "smooth" }); } },
     { k: "cart", t: "السلة", d: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.5a1 1 0 001 .8h9.3a1 1 0 001-.8L21 8H6"/>', f: function () { window.openCart && openCart(); } },
-    { k: "menu", t: "المزيد", d: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>', f: function () { window.toggleMenu && toggleMenu(); } }
+    { k: "menu", t: "المزيد", d: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>', f: function () { window.toggleMenu && toggleMenu(); } },
+    { k: "try", t: "جرّب", d: '<circle cx="12" cy="5" r="2.6"/><path d="M5 20l2-8 5-2 5 2 2 8"/><path d="M9 20v-4M15 20v-4"/>', f: function () { location.href = "try.html"; } }
   ];
   var dock = document.createElement("nav"); dock.className = "dock"; dock.setAttribute("aria-label", "التنقل");
   dock.innerHTML = '<div class="pill"></div>' + items.map(function (it) { return '<button type="button" data-k="' + it.k + '" aria-label="' + it.t + '">' + ico(it.d) + '<span>' + it.t + '</span>' + (it.k === "cart" ? '<b class="badge" id="dockBadge">0</b>' : "") + '</button>'; }).join("");
   document.body.appendChild(dock);
   var pill = $(".pill", dock);
-  function setActive(i) { pill.style.right = "calc(7px + " + i + " * (100% - 14px) / 5)"; $$("button", dock).forEach(function (b, j) { b.classList.toggle("on", j === i); }); }
+  function setActive(i) { pill.style.right = "calc(7px + " + i + " * (100% - 14px) / 6)"; $$("button", dock).forEach(function (b, j) { b.classList.toggle("on", j === i); }); }
   items.forEach(function (it, i) { $$("button", dock)[i].addEventListener("click", function () { if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} it.f(); if (i < 3) setActive(i); }); });
   setActive(0);
   setTimeout(function () { dock.classList.add("in"); }, 400);
