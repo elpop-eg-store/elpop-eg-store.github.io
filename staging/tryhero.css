@@ -1,0 +1,34 @@
+/* ELPOP try-on hero (2026-12-04): interaction system adapted from the user's reference prompt. Dark theme, ELPOP branding, RTL. */
+#tryhero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;container-type:size;background:radial-gradient(70% 60% at 50% 42%,rgba(183,255,57,.09),transparent 70%),linear-gradient(180deg,#0a0d0b,#070a08);direction:rtl;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#tryhero[hidden]{display:none!important}
+#tryhero .th-fig{position:absolute;pointer-events:none}
+#tryhero .th-fig svg{position:absolute;inset:0;width:100%;height:100%}
+#tryhero .th-wear{position:absolute;opacity:0;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#tryhero .th-wear.on{opacity:1}
+#tryhero .th-copy{position:absolute;z-index:3;text-align:right}
+#tryhero .th-eye{display:block;font-weight:800;color:var(--green);line-height:1.4}
+#tryhero .th-mask{position:relative;overflow:hidden}
+#tryhero .th-mask span{display:block;white-space:nowrap}
+#tryhero .th-mask span.abs{position:absolute;top:0;right:0}
+#tryhero h2.th-title{margin:0;font-weight:900;line-height:1.25;color:var(--white)}
+#tryhero .th-price{color:#dfe5e0;direction:ltr;text-align:right;font-family:Manrope,sans-serif}
+#tryhero .th-shop{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--white);color:var(--white);font-weight:800;text-decoration:none;transition:.3s}
+#tryhero .th-shop:hover{background:var(--white);color:#0b0f0a}
+#tryhero .th-rail{position:absolute;inset:0;z-index:2;pointer-events:none}
+#tryhero .th-pack{position:absolute;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5));-webkit-user-drag:none}
+#tryhero .th-fly{position:absolute;z-index:4;pointer-events:none;transform-origin:center}
+#tryhero .th-dashes{position:absolute;z-index:3;display:flex}
+#tryhero .th-dashes i{display:block;border-radius:2px;background:rgba(255,255,255,.22);transition:width .35s cubic-bezier(.22,.61,.36,1),background .35s}
+#tryhero .th-dashes i.on{background:var(--green)}
+#tryhero .th-pill{position:absolute;z-index:5;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:rgba(14,19,16,.78);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#tryhero .th-pill img{object-fit:contain;flex:0 0 auto;background:rgba(255,255,255,.06)}
+#tryhero .th-meta{flex:1;min-width:0;line-height:1.35}
+#tryhero .th-meta b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tryhero .th-meta small{display:block;color:var(--muted)}
+#tryhero .th-pp{direction:ltr;font-family:Manrope,sans-serif;white-space:nowrap}
+#tryhero .th-add{display:flex;align-items:center;gap:8px;background:var(--green);color:#0b0f0a;font-weight:900;border:0;cursor:pointer;white-space:nowrap}
+#tryhero .th-hint{position:absolute;z-index:3;color:#aab4ad;display:flex;align-items:center;gap:10px}
+#tryhero .th-note{position:absolute;z-index:3;left:0;right:0;text-align:center;color:#7f8a82;font-size:10.5px;padding:0 16px}
+#tryhero .th-tiles{position:absolute;inset:0;z-index:20;display:grid;pointer-events:none}
+#tryhero .th-tiles i{background:#111512}
+#tryhero .fade{transition:opacity .15s}
