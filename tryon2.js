@@ -104,8 +104,29 @@
     });
   }
 
-  function runAI(st, personBlob) {
-    var i = 0, lastErr = null;
+  /* flatten transparent/cutout photos onto white and cap the size, so the model never sees alpha or a black backdrop */
+  function flatten(blob) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1024 / Math.max(w, h));
+          var cw = Math.max(2, Math.round(w * k)), ch = Math.max(2, Math.round(h * k));
+          var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+          var x = c.getContext("2d");
+          x.fillStyle = "#ffffff"; x.fillRect(0, 0, cw, ch);
+          x.drawImage(im, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { resolve(b || blob); }, "image/jpeg", 0.92);
+        } catch (e) { URL.revokeObjectURL(url); resolve(blob); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); resolve(blob); };
+      im.src = url;
+    });
+  }
+
+  function runAI(st, rawBlob) {
+    var i = 0, lastErr = null, personBlob = null;
     function next() {
       if (i >= SPACES.length) throw (lastErr || new Error("كل الخوادم مشغولة"));
       var space = SPACES[i++];
@@ -115,7 +136,7 @@
         throw e; /* real error: report, do not hammer mirrors */
       });
     }
-    return next();
+    return flatten(rawBlob).then(function (b) { personBlob = b; return next(); });
   }
 
   function buildPanel(modal) {
