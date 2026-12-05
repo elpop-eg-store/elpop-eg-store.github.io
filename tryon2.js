@@ -1,4 +1,4 @@
-/* ELPOP try-on v4: photorealistic AI try-on via Leffa (MIT license, commercial use OK) on free Hugging Face ZeroGPU spaces.
+/* ELPOP try-on v5 (AI tab, 2026-12-05): photorealistic AI try-on via Leffa (MIT license, commercial use OK) on free Hugging Face ZeroGPU spaces.
    IDM-VTON was dropped: its CC BY-NC-SA license does not allow commercial use.
    The customer's photo is sent to those third-party spaces only after explicit consent. Camera overlay stays as fallback.
    ZeroGPU anonymous quota is per visitor IP; on quota errors we fail over across spaces, then show an honest busy message. */
@@ -123,7 +123,7 @@
     var stage = modal.querySelector(".to-stage");
     if (!stage) return;
     var tabs = el("div", "to-tabs");
-    var bCam = el("button", "on", T("كاميرا لايف"));
+    var bCam = el("button", "on", T("معاينة سريعة"));
     var bAI = el("button", "", T("صورة واقعية AI"));
     bCam.type = "button"; bAI.type = "button";
     tabs.appendChild(bCam); tabs.appendChild(bAI);
@@ -133,7 +133,7 @@
       '<p class="to-ai-t">' + T("صورة واقعية بالذكاء الاصطناعي") + '</p>' +
       '<label class="to-ai-pick"><input type="file" accept="image/*" hidden><span>' + T("اختار صورتك أو صوّر نفسك") + '</span></label>' +
       '<img class="to-ai-prev" alt="" hidden>' +
-      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face - موديل Leffa) عشان القطعة تتركب عليها. الصورة بتتستخدم للتركيب بس.") + '</span></label>' +
+      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية على Hugging Face عشان القطعة تتركب عليها. إحنا مش بنحفظ الصورة في موقعنا، لكن الخدمة الخارجية ليها سياستها الخاصة.") + '</span></label>' +
       '<button type="button" class="to-ai-go" disabled>' + T("اعمل التركيب الواقعي") + '</button>' +
       '<div class="to-ai-st" hidden></div>' +
       '<div class="to-ai-res" hidden><img alt=""><a class="to-ai-dl" target="_blank" rel="noopener">' + T("افتح الصورة بحجمها الكامل") + '</a></div>' +
@@ -175,11 +175,12 @@
       }).catch(function (e) {
         stBox.hidden = true;
         errBox.hidden = false;
-        errBox.textContent = T("الخدمة المجانية مش قادرة دلوقتي") + (e && e.message ? " (" + e.message + "). " : ". ") + T("جرب تاني بعد شوية، أو استخدم وضع الكاميرا الليف.");
+        errBox.textContent = T("الخدمة المجانية مش قادرة دلوقتي") + (e && e.message ? " (" + e.message + "). " : ". ") + T("جرب تاني بعد شوية، أو استخدم المعاينة السريعة.");
       }).finally(function () { go.disabled = !(person && consent.checked); });
     });
-    bCam.addEventListener("click", function () { bCam.classList.add("on"); bAI.classList.remove("on"); panel.hidden = true; stage.hidden = false; });
-    bAI.addEventListener("click", function () { bAI.classList.add("on"); bCam.classList.remove("on"); stage.hidden = true; panel.hidden = false; });
+    var pick = modal.querySelector(".to-pick");
+    bCam.addEventListener("click", function () { bCam.classList.add("on"); bAI.classList.remove("on"); panel.hidden = true; stage.hidden = false; if (pick) pick.hidden = false; });
+    bAI.addEventListener("click", function () { bAI.classList.add("on"); bCam.classList.remove("on"); stage.hidden = true; panel.hidden = false; if (pick) pick.hidden = true; });
   }
 
   /* inject the panel whenever the fitting room modal appears */
