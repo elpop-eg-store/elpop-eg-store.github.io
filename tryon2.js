@@ -1,14 +1,11 @@
-/* ELPOP try-on v5 (AI tab, 2026-12-05): photorealistic AI try-on via Leffa (MIT license, commercial use OK) on free Hugging Face ZeroGPU spaces.
+/* ELPOP try-on v14 (AI tab, 2026-12-06): photorealistic AI try-on via Leffa (MIT license, commercial use OK) on a free Hugging Face ZeroGPU space.
    IDM-VTON was dropped: its CC BY-NC-SA license does not allow commercial use.
-   The customer's photo is sent to those third-party spaces only after explicit consent. Camera overlay stays as fallback.
-   ZeroGPU anonymous quota is per visitor IP; on quota errors we fail over across spaces, then show an honest busy message. */
+   Leffa is the ONLY external destination for the customer's photo, and nothing is uploaded before the consent box is ticked and the button pressed.
+   The photo is sent at most once per press: one upload + one queue join to Leffa. No mirror spaces, no retries elsewhere.
+   If Leffa is busy or the free ZeroGPU quota is out, the tab switches to the on-device quick preview and NOTHING is uploaded. */
 (function () {
   "use strict";
-  var SPACES = [
-    { base: "https://franciszzj-leffa.hf.space", kind: "leffa" },
-    { base: "https://monk7-vtryon-a.hf.space", kind: "monk7" },
-    { base: "https://monk7-vtryon-b.hf.space", kind: "monk7" }
-  ];
+  var SPACE = { base: "https://franciszzj-leffa.hf.space", kind: "leffa" };
   var cur = { src: "", name: "" };
   function T(s) { try { if (window.__i18n && window.__i18n.applied && window.__i18n.applied()) return window.__i18n.tr(s); } catch (e) {} return s; }
   function el(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
@@ -21,10 +18,9 @@
     window.openTryon = wrapped;
   }
 
-  function garType(name, kind) {
+  function garType(name) {
     var lower = /بنطلون|بنطال|بنطلونات/.test(name || "");
     var dress = /فستان/.test(name || "");
-    if (kind === "monk7") return lower ? "lower" : (dress ? "dress" : "upper");
     return lower ? "lower_body" : (dress ? "dresses" : "upper_body");
   }
 
@@ -44,10 +40,7 @@
   }
 
   function payload(space, pPath, gPath) {
-    if (space.kind === "monk7") {
-      return { data: [fileData(space, pPath, "person.jpg"), fileData(space, gPath, "garment.jpg"), garType(cur.name, "monk7"), false, 30, 2.5, 42], fn_index: 0 };
-    }
-    return { data: [fileData(space, pPath, "person.jpg"), fileData(space, gPath, "garment.jpg"), false, 30, 2.5, 42, "viton_hd", garType(cur.name, "leffa"), false], fn_index: 2 };
+    return { data: [fileData(space, pPath, "person.jpg"), fileData(space, gPath, "garment.jpg"), false, 30, 2.5, 42, "viton_hd", garType(cur.name), false], fn_index: 2 };
   }
   function quotaErr(t) { return /quota|ZeroGPU|exceeded|rate/i.test(t || ""); }
 
@@ -84,14 +77,9 @@
                     var out = msg.output || {};
                     if (out.error) { fail(String(out.error)); return; }
                     var d = out.data;
-                    if (space.kind === "monk7") {
-                      if (d && d[1] && d[1].ok && d[1].image) ok(d[1].image);
-                      else fail((d && d[1] && d[1].message) || "الخدمة مشغولة دلوقتي");
-                    } else {
-                      if (d && d[0] && d[0].url) ok(d[0].url);
-                      else if (d && d[0] && d[0].path) ok(space.base + "/file=" + d[0].path);
-                      else fail("الخدمة مشغولة دلوقتي");
-                    }
+                    if (d && d[0] && d[0].url) ok(d[0].url);
+                    else if (d && d[0] && d[0].path) ok(space.base + "/file=" + d[0].path);
+                    else fail("الخدمة مشغولة دلوقتي");
                   } else if (msg.msg === "process_error") fail("حصل خطأ في الخدمة");
                   else if (msg.msg === "close_stream") fail("الخدمة قفلت قبل النتيجة");
                 });
@@ -125,18 +113,17 @@
     });
   }
 
+  /* one destination, one attempt: flatten, upload to Leffa, done. Never a second space. */
   function runAI(st, rawBlob) {
-    var i = 0, lastErr = null, personBlob = null;
-    function next() {
-      if (i >= SPACES.length) throw (lastErr || new Error("كل الخوادم مشغولة"));
-      var space = SPACES[i++];
-      return runOnSpace(space, st, personBlob).catch(function (e) {
-        lastErr = e;
-        if (quotaErr(e && e.message)) return next(); /* quota: try the mirror */
-        throw e; /* real error: report, do not hammer mirrors */
+    return flatten(rawBlob).then(function (personBlob) {
+      return runOnSpace(SPACE, st, personBlob).catch(function (e) {
+        var msg = (e && e.message) || "";
+        if (quotaErr(msg) || /مشغول|busy|queue/i.test(msg)) {
+          var q = new Error(msg); q.onDeviceFallback = true; throw q;
+        }
+        throw e;
       });
-    }
-    return flatten(rawBlob).then(function (b) { personBlob = b; return next(); });
+    });
   }
 
   function buildPanel(modal) {
@@ -154,7 +141,7 @@
       '<p class="to-ai-t">' + T("صورة واقعية بالذكاء الاصطناعي") + '</p>' +
       '<label class="to-ai-pick"><input type="file" accept="image/*" hidden><span>' + T("اختار صورتك أو صوّر نفسك") + '</span></label>' +
       '<img class="to-ai-prev" alt="" hidden>' +
-      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة لخدمة ذكاء اصطناعي خارجية مجانية على Hugging Face عشان القطعة تتركب عليها. إحنا مش بنحفظ الصورة في موقعنا، لكن الخدمة الخارجية ليها سياستها الخاصة.") + '</span></label>' +
+      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة بس لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face - Leffa) عشان القطعة تتركب عليها. مش بنبعتها لأي خدمة تانية. لو الخدمة مشغولة، هنعرضلك المعاينة السريعة على جهازك من غير ما نرفع صورتك. إحنا مش بنحفظ الصورة في موقعنا، لكن الخدمة الخارجية ليها سياستها الخاصة.") + '</span></label>' +
       '<button type="button" class="to-ai-go" disabled>' + T("اعمل التركيب الواقعي") + '</button>' +
       '<div class="to-ai-st" hidden></div>' +
       '<div class="to-ai-res" hidden><img alt=""><a class="to-ai-dl" target="_blank" rel="noopener">' + T("افتح الصورة بحجمها الكامل") + '</a></div>' +
@@ -170,6 +157,18 @@
     var resBox = panel.querySelector('.to-ai-res');
     var errBox = panel.querySelector('.to-ai-err');
     var person = null;
+    /* shown above the stage when we drop to the on-device preview; inline styles so no css file has to change */
+    var fb = el("div", "to-ai-fb");
+    fb.style.cssText = "margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#1b2418;border:1px solid #3d4d3d;color:#dbeecb;font-size:12.5px;line-height:1.7;text-align:right";
+    fb.style.display = "none";
+    stage.parentNode.insertBefore(fb, stage);
+    function goQuick(msg) {
+      fb.textContent = msg;
+      fb.style.display = "";
+      bAI.classList.remove("on"); bCam.classList.add("on");
+      panel.hidden = true; stage.hidden = false;
+      var pk = modal.querySelector(".to-pick"); if (pk) pk.hidden = false;
+    }
     function gate() { go.disabled = !(person && consent.checked); }
     file.addEventListener("change", function () {
       person = file.files && file.files[0] ? file.files[0] : null;
@@ -182,7 +181,7 @@
       note: function (m) { stBox.hidden = false; stBox.textContent = m; }
     };
     go.addEventListener("click", function () {
-      if (!person) return;
+      if (!person || !consent.checked) return; /* hard gate: nothing leaves the device without consent */
       var garEl = document.querySelector(".to-back.open .to-gar");
       if (garEl && garEl.src && garEl.src.indexOf("data:") === 0) cur.src = garEl.src;
       var nameEl = document.querySelector(".to-back.open .to-name");
@@ -195,8 +194,14 @@
         resBox.querySelector("a").href = url;
       }).catch(function (e) {
         stBox.hidden = true;
+        if (e && e.onDeviceFallback) {
+          /* busy or free quota out: switch to the on-device preview, upload nothing else */
+          resBox.hidden = true; errBox.hidden = true;
+          goQuick(T("الخدمة المجانية مشغولة دلوقتي، فتحنالك المعاينة السريعة على جهازك. صورتك ما اتبعتتش لأي مكان تاني."));
+          return;
+        }
         errBox.hidden = false;
-        errBox.textContent = T("الخدمة المجانية مش قادرة دلوقتي") + (e && e.message ? " (" + e.message + "). " : ". ") + T("جرب تاني بعد شوية، أو استخدم المعاينة السريعة.");
+        errBox.textContent = T("حصلت مشكلة في الخدمة المجانية") + (e && e.message ? " (" + e.message + "). " : ". ") + T("جرب تاني بعد شوية، أو استخدم المعاينة السريعة.");
       }).finally(function () { go.disabled = !(person && consent.checked); });
     });
     var pick = modal.querySelector(".to-pick");
