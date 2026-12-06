@@ -1,4 +1,4 @@
-/* ELPOP try-on v14 (AI tab, 2026-12-06): photorealistic AI try-on via Leffa (MIT license, commercial use OK) on a free Hugging Face ZeroGPU space.
+/* ELPOP try-on v15 (AI tab, 2026-12-06): photorealistic AI try-on via Leffa (MIT license, commercial use OK) on a free Hugging Face ZeroGPU space.
    IDM-VTON was dropped: its CC BY-NC-SA license does not allow commercial use.
    Leffa is the ONLY external destination for the customer's photo, and nothing is uploaded before the consent box is ticked and the button pressed.
    The photo is sent at most once per press: one upload + one queue join to Leffa. No mirror spaces, no retries elsewhere.
@@ -141,7 +141,7 @@
       '<p class="to-ai-t">' + T("صورة واقعية بالذكاء الاصطناعي") + '</p>' +
       '<label class="to-ai-pick"><input type="file" accept="image/*" hidden><span>' + T("اختار صورتك أو صوّر نفسك") + '</span></label>' +
       '<img class="to-ai-prev" alt="" hidden>' +
-      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة بس لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face - Leffa) عشان القطعة تتركب عليها. مش بنبعتها لأي خدمة تانية. لو الخدمة مشغولة، هنعرضلك المعاينة السريعة على جهازك من غير ما نرفع صورتك. إحنا مش بنحفظ الصورة في موقعنا، لكن الخدمة الخارجية ليها سياستها الخاصة.") + '</span></label>' +
+      '<label class="to-ai-consent"><input type="checkbox"><span>' + T("موافق إن صورتي تتبعت مرة واحدة بس لخدمة ذكاء اصطناعي خارجية مجانية (Hugging Face - Leffa) عشان القطعة تتركب عليها. مش بنبعتها لأي خدمة تانية. لو الخدمة ردت إنها مشغولة، هنعرضلك المعاينة السريعة على جهازك، وصورتك مش هتتبعت تاني ولا لأي مكان تاني. إحنا مش بنحفظ الصورة في موقعنا، لكن الخدمة الخارجية ليها سياستها الخاصة.") + '</span></label>' +
       '<button type="button" class="to-ai-go" disabled>' + T("اعمل التركيب الواقعي") + '</button>' +
       '<div class="to-ai-st" hidden></div>' +
       '<div class="to-ai-res" hidden><img alt=""><a class="to-ai-dl" target="_blank" rel="noopener">' + T("افتح الصورة بحجمها الكامل") + '</a></div>' +
