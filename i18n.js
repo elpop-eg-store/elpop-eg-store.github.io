@@ -1,6 +1,10 @@
 /* ELPOP i18n: AR/EN switch with DOM text-node translation. Default AR; EN via header toggle, persisted. */
 (function(){
 var DICT={"قف في الإطار وخلي كتفك وجسمك يبقوا واضحين": "Stand in the frame and keep your shoulders and body visible",
+"هتتضاف بعد تأكيدها": "to be confirmed",
+"هتتضاف مع بيانات الخامة": "to be added with the fabric details",
+"دليل المقاسات (S / M / L / XL)": "Size guide (S / M / L / XL)",
+"إلى": "to",
 "دي لقطات 360 تجريبية متولدة من صور قطع مشابهة، مش تصوير حقيقي لمنتجات ELPOP. اضغط على أي قطعة تفتح بشاشة كاملة": "These 360 views are demos generated from similar items, not real photos of ELPOP products. Tap any item to open it full screen",
 "تم إنشاء حسابك. بعنلك إيميل تأكيد — افتحه واضغط اللينك، وبعدين سجل دخولك من هنا.": "Your account is created. We sent you a confirmation email - open it, click the link, then sign in here.",
 "مش قادرين نلاقي كتفك في الصورة - جرب صورة تانية وانت واقف ووشك وكتفك باينين": "We couldn't find your shoulders in this photo - try another one where you are standing with your face and shoulders visible",
@@ -372,6 +376,8 @@ for(var __k3 in {"غرفة التلبيس": "Dress-up room", "اختار مجس�
 for(var __k4 in {"جرّب القطعة عليه": "Try the piece on", "تسوق دلوقتي": "Shop now", "اسحب لتتصفح": "Drag to explore", "المجسم مرسوم والصور عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The figure is drawn and the photos are demo samples, not real ELPOP products."})DICT[__k4]={"جرّب القطعة عليه": "Try the piece on", "تسوق دلوقتي": "Shop now", "اسحب لتتصفح": "Drag to explore", "المجسم مرسوم والصور عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The figure is drawn and the photos are demo samples, not real ELPOP products."}[__k4];
 for(var __k5 in {"اختار شخص وشوف القطعة عليه": "Pick a person and see the piece on them", "التلبيس تقريبي: بنقص صورة القطعة وبنحطها فوق صورة شخص حقيقي (من Pexels، ترخيص مجاني)، فالمقاس والقصة مش دقيقين. بتشتغل بس مع الصور اللي القطعة فيها لوحدها على خلفية سادة. الصور الحالية عينات تجريبية مش منتجات ELPOP الحقيقية.": "Dress-up is approximate: we cut out the product photo and place it over a photo of a real person (from Pexels, free licence), so size and fit are not exact. It only works with photos where the piece is alone on a plain background. The current photos are demo samples, not real ELPOP products.", "دي طقم أو لوك كامل، مينفعش تتلبس لوحدها على الشخص.": "This is a set or full look, it can't be put on the person on its own.", "صورة القطعة دي عليها شخص أو خلفية مش سادة، فمينفعش تتلبس على الشخص. جربها بالكاميرا من زرار \"جربها عليك\".": "This photo has a person or a busy background, so it can't be put on the person. Try it with the camera using the \"Try it on\" button.", "صورة الشخص من Pexels والتلبيس تقريبي والقطع عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The person photo is from Pexels, the fit is approximate and the pieces are demo samples, not real ELPOP products."})DICT[__k5]={"اختار شخص وشوف القطعة عليه": "Pick a person and see the piece on them", "التلبيس تقريبي: بنقص صورة القطعة وبنحطها فوق صورة شخص حقيقي (من Pexels، ترخيص مجاني)، فالمقاس والقصة مش دقيقين. بتشتغل بس مع الصور اللي القطعة فيها لوحدها على خلفية سادة. الصور الحالية عينات تجريبية مش منتجات ELPOP الحقيقية.": "Dress-up is approximate: we cut out the product photo and place it over a photo of a real person (from Pexels, free licence), so size and fit are not exact. It only works with photos where the piece is alone on a plain background. The current photos are demo samples, not real ELPOP products.", "دي طقم أو لوك كامل، مينفعش تتلبس لوحدها على الشخص.": "This is a set or full look, it can't be put on the person on its own.", "صورة القطعة دي عليها شخص أو خلفية مش سادة، فمينفعش تتلبس على الشخص. جربها بالكاميرا من زرار \"جربها عليك\".": "This photo has a person or a busy background, so it can't be put on the person. Try it with the camera using the \"Try it on\" button.", "صورة الشخص من Pexels والتلبيس تقريبي والقطع عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The person photo is from Pexels, the fit is approximate and the pieces are demo samples, not real ELPOP products."}[__k5];
 var PREFIX=[
+["الخامة والوزن: ","Fabric and weight: "],
+["العناية بالقطعة: ","Care: "],
 ["لبست: ","Wearing: "],
 ["فيديو من Pexels (مش منتجات ELPOP) • ","Video from Pexels (not ELPOP products) • "],
 ["مسجّل بحساب جوجل: ", "Signed in with Google: "], ["تمت الإضافة: ", "Added: "], ["مرحبًا ELPOP 👋 عايز أعرف تفاصيل: ", "Hi ELPOP 👋 I'd like details about: "], ["نفدت الكمية من: ", "Sold out: "], ["طلب جديد من ELPOP — رقم ", "New order from ELPOP — number "], ["رقم الطلب: ", "Order number: "], ["محتاجين: ", "We need: "]];
@@ -384,7 +390,7 @@ function tr(s){
   var lead=s.slice(0,s.indexOf(t.charAt(0))), trail=s.slice(s.indexOf(t.charAt(0))+t.length);
   var out=null;
   if(Object.prototype.hasOwnProperty.call(DICT,t))out=DICT[t];
-  else{for(var i=0;i<PREFIX.length;i++){if(t.indexOf(PREFIX[i][0])===0){out=PREFIX[i][1]+t.slice(PREFIX[i][0].length);break;}}
+  else{for(var i=0;i<PREFIX.length;i++){if(t.indexOf(PREFIX[i][0])===0){out=PREFIX[i][1]+tr(t.slice(PREFIX[i][0].length));break;}}
     if(out==null&&t.slice(-4)===' ج.م')out=t.slice(0,-4).trim()+' EGP';}
   if(out!=null&&out.slice(-4)===' ج.م')out=out.slice(0,-4).trim()+' EGP';
   return out==null?s:lead+out+trail;
