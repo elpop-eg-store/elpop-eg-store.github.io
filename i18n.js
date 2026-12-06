@@ -1,6 +1,10 @@
 /* ELPOP i18n: AR/EN switch with DOM text-node translation. Default AR; EN via header toggle, persisted. */
 (function(){
 var DICT={"قف في الإطار وخلي كتفك وجسمك يبقوا واضحين": "Stand in the frame and keep your shoulders and body visible",
+"أوفرسايز (واسعة).": "Oversized (loose).",
+"أوفرسايز (واسعة)": "Oversized (loose)",
+"حسب المنتج.": "Depends on the item.",
+"حسب المنتج": "Depends on the item",
 "هتتضاف بعد تأكيدها": "to be confirmed",
 "هتتضاف مع بيانات الخامة": "to be added with the fabric details",
 "دليل المقاسات (S / M / L / XL)": "Size guide (S / M / L / XL)",
@@ -376,6 +380,7 @@ for(var __k3 in {"غرفة التلبيس": "Dress-up room", "اختار مجس�
 for(var __k4 in {"جرّب القطعة عليه": "Try the piece on", "تسوق دلوقتي": "Shop now", "اسحب لتتصفح": "Drag to explore", "المجسم مرسوم والصور عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The figure is drawn and the photos are demo samples, not real ELPOP products."})DICT[__k4]={"جرّب القطعة عليه": "Try the piece on", "تسوق دلوقتي": "Shop now", "اسحب لتتصفح": "Drag to explore", "المجسم مرسوم والصور عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The figure is drawn and the photos are demo samples, not real ELPOP products."}[__k4];
 for(var __k5 in {"اختار شخص وشوف القطعة عليه": "Pick a person and see the piece on them", "التلبيس تقريبي: بنقص صورة القطعة وبنحطها فوق صورة شخص حقيقي (من Pexels، ترخيص مجاني)، فالمقاس والقصة مش دقيقين. بتشتغل بس مع الصور اللي القطعة فيها لوحدها على خلفية سادة. الصور الحالية عينات تجريبية مش منتجات ELPOP الحقيقية.": "Dress-up is approximate: we cut out the product photo and place it over a photo of a real person (from Pexels, free licence), so size and fit are not exact. It only works with photos where the piece is alone on a plain background. The current photos are demo samples, not real ELPOP products.", "دي طقم أو لوك كامل، مينفعش تتلبس لوحدها على الشخص.": "This is a set or full look, it can't be put on the person on its own.", "صورة القطعة دي عليها شخص أو خلفية مش سادة، فمينفعش تتلبس على الشخص. جربها بالكاميرا من زرار \"جربها عليك\".": "This photo has a person or a busy background, so it can't be put on the person. Try it with the camera using the \"Try it on\" button.", "صورة الشخص من Pexels والتلبيس تقريبي والقطع عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The person photo is from Pexels, the fit is approximate and the pieces are demo samples, not real ELPOP products."})DICT[__k5]={"اختار شخص وشوف القطعة عليه": "Pick a person and see the piece on them", "التلبيس تقريبي: بنقص صورة القطعة وبنحطها فوق صورة شخص حقيقي (من Pexels، ترخيص مجاني)، فالمقاس والقصة مش دقيقين. بتشتغل بس مع الصور اللي القطعة فيها لوحدها على خلفية سادة. الصور الحالية عينات تجريبية مش منتجات ELPOP الحقيقية.": "Dress-up is approximate: we cut out the product photo and place it over a photo of a real person (from Pexels, free licence), so size and fit are not exact. It only works with photos where the piece is alone on a plain background. The current photos are demo samples, not real ELPOP products.", "دي طقم أو لوك كامل، مينفعش تتلبس لوحدها على الشخص.": "This is a set or full look, it can't be put on the person on its own.", "صورة القطعة دي عليها شخص أو خلفية مش سادة، فمينفعش تتلبس على الشخص. جربها بالكاميرا من زرار \"جربها عليك\".": "This photo has a person or a busy background, so it can't be put on the person. Try it with the camera using the \"Try it on\" button.", "صورة الشخص من Pexels والتلبيس تقريبي والقطع عينات تجريبية، مش منتجات ELPOP الحقيقية.": "The person photo is from Pexels, the fit is approximate and the pieces are demo samples, not real ELPOP products."}[__k5];
 var PREFIX=[
+["القصة: ","Fit: "],
 ["الخامة والوزن: ","Fabric and weight: "],
 ["العناية بالقطعة: ","Care: "],
 ["لبست: ","Wearing: "],
